@@ -86,7 +86,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.music.bitchord"
+        // SlapaChord is a separate app from BitChord (different package name).
+        applicationId = "com.music.slapachord"
         // 26 keeps reach wide; real-time blur (RenderEffect) kicks in on API 31+,
         // Haze falls back to a translucent scrim below that.
         minSdk = 26
@@ -144,12 +145,12 @@ android {
     productFlavors {
         create("dev") {
             dimension = "env"
-            applicationId = "com.dev.bitchord"
-            resValue("string", "app_name", "BitChord Dev")
+            applicationId = "com.dev.slapachord"
+            resValue("string", "app_name", "SlapaChord Dev")
         }
         create("prod") {
             dimension = "env"
-            // Matches defaultConfig — this is the package already shipped/installed.
+            resValue("string", "app_name", "SlapaChord")
         }
     }
 
