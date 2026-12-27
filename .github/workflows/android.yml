@@ -27,7 +27,7 @@ jobs:
         echo "LISTEN_TOGETHER_SERVER=${{ secrets.LISTEN_TOGETHER_SERVER }}" >> local.properties
         echo "ADDON_AUTH_SERVER=${{ secrets.ADDON_AUTH_SERVER }}" >> local.properties
 
-        echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > bitchord-release.jks
+        echo "${{ secrets.KEYSTORE_B64 || secrets.KEYSTORE_BASE64 }}" | base64 -d > bitchord-release.jks
         {
           echo "storeFile=bitchord-release.jks"
           echo "storePassword=${{ secrets.KEYSTORE_PASSWORD }}"
