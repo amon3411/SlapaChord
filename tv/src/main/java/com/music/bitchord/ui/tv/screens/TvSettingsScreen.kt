@@ -45,7 +45,6 @@ import com.music.bitchord.data.settings.TvPlayerStyle
 import com.music.bitchord.ui.tv.dialogs.TvThemeDialog
 import com.music.bitchord.ui.tv.dialogs.TvUpdateDialog
 import com.music.bitchord.ui.tv.display.TvRefreshRateController
-import com.music.bitchord.ui.tv.personalization.AppThemeOption
 import com.music.bitchord.ui.tv.theme.TvDimensions
 import com.music.bitchord.ui.tv.theme.TvGlass
 import com.music.bitchord.ui.tv.theme.TvType
@@ -276,8 +275,8 @@ fun TvSettingsScreen(
             item {
                 TvListRow(
                     title = "Appearance",
-                    value = AppThemeOption.fromId(themeId).title,
-                    onFocused = { blurb = "The background behind BitChord's pages." },
+                    value = com.music.bitchord.ui.tv.theme.SlapaThemes.titleFor(themeId),
+                    onFocused = { blurb = "The background behind SlapaChord's pages." },
                     onClick = { sheet = SettingsSheet.Theme },
                 )
             }

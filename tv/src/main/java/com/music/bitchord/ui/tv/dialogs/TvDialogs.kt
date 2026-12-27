@@ -109,7 +109,7 @@ import com.music.bitchord.ui.tv.components.tvLift
 import com.music.bitchord.ui.tv.components.tvPlatter
 import com.music.bitchord.ui.tv.display.TvRefreshRateController
 import com.music.bitchord.ui.tv.display.TvRefreshRatePreference
-import com.music.bitchord.ui.tv.personalization.AppThemeOption
+import com.music.bitchord.ui.tv.theme.SlapaThemes
 import com.music.bitchord.ui.tv.theme.TvGlass
 import com.music.bitchord.ui.tv.theme.TvType
 import kotlinx.coroutines.Dispatchers
@@ -1261,23 +1261,50 @@ fun TvRefreshRateDialog(onDismiss: () -> Unit) {
 
 @Composable
 fun TvThemeDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
     val currentId by TvSettings.tvTheme.collectAsState()
-    val current = AppThemeOption.fromId(currentId)
+    val custom by SlapaThemes.customTheme.collectAsState()
+    val error by SlapaThemes.customError.collectAsState()
+    LaunchedEffect(Unit) { SlapaThemes.reload(context) }
 
     TvDialog(title = "Appearance", onDismissRequest = onDismiss) {
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            AppThemeOption.entries.forEach { theme ->
+            SlapaThemes.allOptions().forEach { (id, title, description) ->
+                val selected = id == currentId
                 TvListRow(
-                    title = theme.title,
-                    subtitle = theme.description,
-                    trailingIcon = if (theme == current) Icons.Rounded.Check else null,
-                    modifier = if (theme == current) Modifier.tvInitialFocus() else Modifier,
+                    title = title,
+                    subtitle = description,
+                    trailingIcon = if (selected) Icons.Rounded.Check else null,
+                    modifier = if (selected) Modifier.tvInitialFocus() else Modifier,
                     onClick = {
-                        TvSettings.setTvTheme(theme.id)
+                        TvSettings.setTvTheme(id)
                         onDismiss()
                     },
                 )
             }
+            TvListRow(
+                title = custom?.spec?.name ?: "Custom",
+                subtitle = when {
+                    custom != null -> custom?.spec?.description ?: "Loaded from custom.json"
+                    error != null -> "Not loaded: $error"
+                    else -> "Load a theme from custom.json"
+                },
+                value = if (currentId == SlapaThemes.CUSTOM_ID) "Active" else null,
+                trailingIcon = if (currentId == SlapaThemes.CUSTOM_ID) Icons.Rounded.Check else null,
+                onClick = {
+                    SlapaThemes.reload(context)
+                    if (SlapaThemes.customTheme.value != null) {
+                        TvSettings.setTvTheme(SlapaThemes.CUSTOM_ID)
+                        onDismiss()
+                    }
+                },
+            )
+            TvListRow(
+                title = "Reload Custom Theme",
+                subtitle = "Re-read custom.json after editing it on this device.",
+                value = if (custom != null) "${custom?.warnings?.size ?: 0} warnings" else null,
+                onClick = { SlapaThemes.reload(context) },
+            )
         }
     }
 }

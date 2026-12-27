@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.core.view.WindowCompat
 import com.music.bitchord.data.listentogether.JamInviteLink
+import com.music.bitchord.ha.HaBridgeEffect
 import com.music.bitchord.playback.MusicLink
 import com.music.bitchord.playback.PlayerDeepLink
 import com.music.bitchord.playback.rememberMediaController
@@ -43,6 +44,7 @@ class TvActivity : ComponentActivity() {
                 BitChordTheme(darkTheme = true) {
                     val mediaController = rememberMediaController()
                     val playerState = rememberPlayerState(mediaController)
+                    HaBridgeEffect(mediaController)
 
                     TvApp(
                         viewModel = viewModel,
