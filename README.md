@@ -1,3 +1,6 @@
+> **SlapaChord is a personal clone/reskin of [BitChord](https://github.com/TeamBitChord/BitChord) by TeamBitChord.**  
+> This is **not** the original BitChord project. All credit for BitChord goes to the upstream authors. Use the original repo for official releases/support.
+
 <div align="center">
 
 <br/>
