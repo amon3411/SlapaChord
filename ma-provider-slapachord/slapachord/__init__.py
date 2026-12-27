@@ -143,10 +143,11 @@ class SlapaChordProvider(MusicProvider):
         return result
 
     async def get_track(self, prov_track_id: str) -> Track:
-        data = await self._get_json(f"/next/{prov_track_id}")
-        # TODO: parse next response for full metadata. Return minimal track for now.
-        track = Track(item_id=prov_track_id, provider=self.lookup_key, name=prov_track_id, provider_mappings={self._provider_mapping(prov_track_id)})
-        return track
+        data = await self._get_json(f"/track/{prov_track_id}")
+        item = data.get("item") or {}
+        if item:
+            return self._track(item)
+        return Track(item_id=prov_track_id, provider=self.lookup_key, name=prov_track_id, provider_mappings={self._provider_mapping(prov_track_id)})
 
     async def get_album(self, prov_album_id: str) -> Album:
         data = await self._get_json(f"/album/{prov_album_id}")
@@ -205,6 +206,7 @@ class SlapaChordProvider(MusicProvider):
             can_seek=True,
             allow_seek=True,
         )
+
 
 
 
