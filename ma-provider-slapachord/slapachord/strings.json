@@ -1,0 +1,14 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "SlapaChord (BitChord resolver)",
+        "description": "Connect Music Assistant to a running SlapaChord resolver service.",
+        "data": {
+          "resolver_url": "Resolver URL (e.g. http://127.0.0.1:8787)",
+          "ytmusic_cookie": "YouTube Music cookie (same account as BitChord)"
+        }
+      }
+    }
+  }
+}
