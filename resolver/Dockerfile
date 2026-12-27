@@ -1,10 +1,11 @@
+FROM eclipse-temurin:17-jdk AS build
+WORKDIR /src
+COPY . /src
+RUN chmod +x ./gradlew && ./gradlew :resolver:installDist --no-daemon --console=plain
+
 FROM eclipse-temurin:17-jre
 WORKDIR /app
-# Build context should include the full repo; run with: docker build -f resolver/Dockerfile .
-COPY . /src
-WORKDIR /src
-RUN ./gradlew :resolver:installDist --no-daemon --console=plain
-RUN cp -r resolver/build/install/resolver /app/resolver
+COPY --from=build /src/resolver/build/install/resolver /app/resolver
 ENV PORT=8787
 EXPOSE 8787
 CMD ["/app/resolver/bin/resolver"]
