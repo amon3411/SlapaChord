@@ -21,6 +21,11 @@ import io.ktor.server.routing.routing
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 
 /**
  * Minimal SlapaChord resolver HTTP API (MVP).
@@ -95,7 +100,12 @@ fun main() {
     embeddedServer(CIO, port = port, host = "0.0.0.0") {
         install(ContentNegotiation) { json(json) }
         routing {
-            get("/health") { call.respond(mapOf("ok" to true, "service" to "slapachord-resolver")) }
+            get("/health") {
+                call.respond(buildJsonObject {
+                    put("ok", true)
+                    put("service", "slapachord-resolver")
+                })
+            }
 
             route("/auth") {
                 get("/status") { call.respond(AuthStatus(signedIn = !Innertube.cookie.isNullOrBlank())) }
@@ -115,7 +125,7 @@ fun main() {
                 val q = call.request.queryParameters["q"]?.trim().orEmpty()
                 val type = call.request.queryParameters["type"]?.trim().orEmpty().ifEmpty { "song" }
                 if (q.isBlank()) {
-                    call.respond(HttpStatusCode.BadRequest, mapOf("error" to "missing q"))
+                    call.respond(HttpStatusCode.BadRequest, buildJsonObject { put("error", "missing q") })
                     return@get
                 }
                 val params = when (type.lowercase()) {
@@ -140,7 +150,7 @@ fun main() {
             get("/browse/{browseId}") {
                 val browseId = call.parameters["browseId"].orEmpty()
                 if (browseId.isBlank()) {
-                    call.respond(HttpStatusCode.BadRequest, mapOf("error" to "missing browseId"))
+                    call.respond(HttpStatusCode.BadRequest, buildJsonObject { put("error", "missing browseId") })
                     return@get
                 }
                 call.respond(Innertube.browse(browseId))
@@ -150,7 +160,7 @@ fun main() {
             get("/next/{videoId}") {
                 val videoId = call.parameters["videoId"].orEmpty()
                 if (videoId.isBlank()) {
-                    call.respond(HttpStatusCode.BadRequest, mapOf("error" to "missing videoId"))
+                    call.respond(HttpStatusCode.BadRequest, buildJsonObject { put("error", "missing videoId") })
                     return@get
                 }
                 call.respond(Innertube.next(videoId))
@@ -160,25 +170,28 @@ fun main() {
             get("/stream/{videoId}") {
                 val videoId = call.parameters["videoId"].orEmpty()
                 if (videoId.isBlank()) {
-                    call.respond(HttpStatusCode.BadRequest, mapOf("error" to "missing videoId"))
+                    call.respond(HttpStatusCode.BadRequest, buildJsonObject { put("error", "missing videoId") })
                     return@get
                 }
                 val result = runCatching {
                     val url = StreamResolver.resolve(videoId)
                     val loudnessDb = StreamResolver.loudnessDbFor(videoId)
-                    mapOf(
-                        "videoId" to videoId,
-                        "url" to url,
-                        "headers" to emptyMap<String, String>(),
-                        "loudnessDb" to loudnessDb,
-                    )
+                    buildJsonObject {
+                        put("videoId", videoId)
+                        put("url", url)
+                        putJsonObject("headers") { }
+                        if (loudnessDb != null) put("loudnessDb", loudnessDb) else put("loudnessDb", JsonNull)
+                    }
                 }
                 result.fold(
                     onSuccess = { call.respond(it) },
                     onFailure = { e ->
                         call.respond(
                             HttpStatusCode.BadGateway,
-                            mapOf("error" to "stream_resolve_failed", "message" to (e.message ?: e::class.java.simpleName))
+                            buildJsonObject {
+                                put("error", "stream_resolve_failed")
+                                put("message", e.message ?: e::class.java.simpleName)
+                            }
                         )
                     }
                 )
