@@ -1,0 +1,12 @@
+{
+  "type": "music",
+  "domain": "slapachord",
+  "name": "SlapaChord (BitChord resolver)",
+  "description": "YouTube Music catalog/playback via a SlapaChord/BitChord resolver service (same resolver behavior as the SlapaChord app).",
+  "codeowners": ["@amon3411"],
+  "requirements": ["aiohttp>=3.9.0"],
+  "documentation": "https://github.com/amon3411/SlapaChord",
+  "multi_instance": false,
+  "stage": "alpha",
+  "provides": ["track", "album", "artist", "playlist"]
+}
