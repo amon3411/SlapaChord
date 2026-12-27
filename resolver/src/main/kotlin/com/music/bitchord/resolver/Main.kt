@@ -1,6 +1,10 @@
 package com.music.bitchord.resolver
 
 import com.music.bitchord.data.innertube.Innertube
+import com.music.bitchord.data.innertube.InnertubeParser
+import com.music.bitchord.data.innertube.StreamResolver
+import com.music.bitchord.data.model.SearchResult
+import com.music.bitchord.data.model.Song
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.install
@@ -32,7 +36,57 @@ data class AuthRequest(val cookie: String? = null)
 data class AuthStatus(val signedIn: Boolean)
 
 @Serializable
-data class SearchResponse(val query: String, val type: String, val raw: JsonObject)
+data class ItemDto(
+    val id: String,
+    val type: String,
+    val title: String,
+    val artist: String? = null,
+    val album: String? = null,
+    val duration: Int? = null,
+    val thumbnail: String? = null,
+    val browseId: String? = null,
+    val videoId: String? = null,
+)
+
+@Serializable
+data class SearchResponse(
+    val query: String,
+    val type: String,
+    val items: List<ItemDto> = emptyList(),
+    val raw: JsonObject? = null,
+)
+
+private fun Song.toDto() = ItemDto(
+    id = videoId,
+    type = "track",
+    title = title,
+    artist = artist,
+    album = albumName,
+    duration = null,
+    thumbnail = thumbnailUrl,
+    videoId = videoId,
+)
+
+private fun SearchResult.toDto(): ItemDto? = when (this) {
+    is SearchResult.Track -> song.toDto()
+    is SearchResult.TopTrack -> song.toDto()
+    is SearchResult.Browse -> {
+        val t = when (item.type.name.lowercase()) {
+            "album" -> "album"
+            "artist" -> "artist"
+            "playlist" -> "playlist"
+            else -> "browse"
+        }
+        ItemDto(
+            id = item.browseId,
+            type = t,
+            title = item.title,
+            artist = item.subtitle,
+            thumbnail = item.thumbnailUrl,
+            browseId = item.browseId,
+        )
+    }
+}
 
 fun main() {
     val port = System.getenv("PORT")?.toIntOrNull() ?: 8787
@@ -73,7 +127,13 @@ fun main() {
                     else -> null
                 }
                 val raw = Innertube.search(q, params = params, anonymous = Innertube.cookie.isNullOrBlank())
-                call.respond(SearchResponse(query = q, type = type, raw = raw))
+                val items = runCatching {
+                    when (type.lowercase()) {
+                        "song", "songs", "track", "tracks" -> InnertubeParser.parseSearchSongs(raw).map { it.toDto() }
+                        else -> InnertubeParser.parseSearch(raw).mapNotNull { it.toDto() }
+                    }
+                }.getOrDefault(emptyList())
+                call.respond(SearchResponse(query = q, type = type, items = items))
             }
 
             // Generic browse by browseId (albums/artists/playlists use browse ids).
@@ -96,14 +156,31 @@ fun main() {
                 call.respond(Innertube.next(videoId))
             }
 
-            // TODO: /stream/{videoId} - resolve playable URL using BitChord's NewPipe/InnerTubeX path.
+            // Resolve playable stream URL using BitChord's shared StreamResolver (InnerTubeX/NewPipe).
             get("/stream/{videoId}") {
-                call.respond(
-                    HttpStatusCode.NotImplemented,
+                val videoId = call.parameters["videoId"].orEmpty()
+                if (videoId.isBlank()) {
+                    call.respond(HttpStatusCode.BadRequest, mapOf("error" to "missing videoId"))
+                    return@get
+                }
+                val result = runCatching {
+                    val url = StreamResolver.resolve(videoId)
+                    val loudnessDb = StreamResolver.loudnessDbFor(videoId)
                     mapOf(
-                        "error" to "stream_resolution_not_implemented",
-                        "message" to "TODO: wire BitChord NewPipe/InnerTubeX stream resolver (app-side logic) into this service"
+                        "videoId" to videoId,
+                        "url" to url,
+                        "headers" to emptyMap<String, String>(),
+                        "loudnessDb" to loudnessDb,
                     )
+                }
+                result.fold(
+                    onSuccess = { call.respond(it) },
+                    onFailure = { e ->
+                        call.respond(
+                            HttpStatusCode.BadGateway,
+                            mapOf("error" to "stream_resolve_failed", "message" to (e.message ?: e::class.java.simpleName))
+                        )
+                    }
                 )
             }
         }

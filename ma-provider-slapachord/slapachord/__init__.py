@@ -1,10 +1,9 @@
 """SlapaChord music provider for Music Assistant.
 
-MVP scaffold: delegates search/browse to a SlapaChord resolver service.
-The resolver service (see /resolver in this repo) uses BitChord's shared Innertube logic.
+MVP: delegates search/resolve to a local SlapaChord resolver service.
+The resolver uses BitChord/SlapaChord shared Innertube logic.
 
-This is a starting point, not a finished provider: stream resolution and full mapping
-need to be completed to match BitChord mobile/TV behavior.
+Status: scaffold/MVP. Needs real-world testing against MA version and full mapping.
 """
 
 from __future__ import annotations
@@ -17,10 +16,13 @@ from music_assistant_models.enums import MediaType, ProviderFeature, StreamType
 from music_assistant_models.media_items import (
     Album,
     Artist,
-    MediaItemType,
+    ItemMapping,
+    MediaItemImage,
     Playlist,
+    ProviderMapping,
     SearchResults,
     Track,
+    UniqueList,
 )
 from music_assistant_models.streamdetails import StreamDetails
 
@@ -28,12 +30,35 @@ from music_assistant.models.music_provider import MusicProvider
 
 SUPPORTED_FEATURES = {
     ProviderFeature.SEARCH,
-    ProviderFeature.BROWSE,
 }
 
 
 async def setup(mass, manifest, config):
     return SlapaChordProvider(mass, manifest, config, SUPPORTED_FEATURES)
+
+
+async def get_config_entries(mass, instance_id=None, action=None, values=None):
+    # Minimal config entries; adjust keys to match MA's config helper in your MA version.
+    from music_assistant_models.config_entries import ConfigEntry, ConfigValueType
+
+    return (
+        ConfigEntry(
+            key="resolver_url",
+            type=ConfigValueType.STRING,
+            label="Resolver URL",
+            required=True,
+            default_value="http://127.0.0.1:8787",
+            value=values.get("resolver_url") if values else "http://127.0.0.1:8787",
+        ),
+        ConfigEntry(
+            key="ytmusic_cookie",
+            type=ConfigValueType.SECURE_STRING,
+            label="YouTube Music cookie (same as BitChord)",
+            required=False,
+            default_value="",
+            value=values.get("ytmusic_cookie") if values else "",
+        ),
+    )
 
 
 class SlapaChordProvider(MusicProvider):
@@ -42,8 +67,8 @@ class SlapaChordProvider(MusicProvider):
     def __init__(self, mass, manifest, config, supported_features):
         super().__init__(mass, manifest, config, supported_features)
         self._session: aiohttp.ClientSession | None = None
-        self._base_url = str(config.get_value("resolver_url") or "http://127.0.0.1:8787").rstrip("/")
-        self._cookie = str(config.get_value("ytmusic_cookie") or "")
+        self._base_url = str(self.config.get_value("resolver_url") or "http://127.0.0.1:8787").rstrip("/")
+        self._cookie = str(self.config.get_value("ytmusic_cookie") or "")
 
     async def handle_async_init(self) -> None:
         self._session = aiohttp.ClientSession()
@@ -67,18 +92,39 @@ class SlapaChordProvider(MusicProvider):
             resp.raise_for_status()
             return await resp.json()
 
+    def _provider_mapping(self, item_id: str, url: str | None = None) -> ProviderMapping:
+        return ProviderMapping(item_id=item_id, provider_domain=self.domain, provider_instance=self.instance_id, url=url)
+
+    def _track(self, item: dict[str, Any]) -> Track:
+        track_id = str(item.get("videoId") or item.get("id"))
+        name = str(item.get("title") or "Unknown")
+        artist_name = str(item.get("artist") or "Unknown Artist")
+        track = Track(item_id=track_id, provider=self.lookup_key, name=name, provider_mappings={self._provider_mapping(track_id)})
+        track.artists = UniqueList([ItemMapping(media_type=MediaType.ARTIST, item_id=artist_name, provider=self.lookup_key, name=artist_name)])
+        if item.get("album"):
+            track.album = ItemMapping(media_type=MediaType.ALBUM, item_id=str(item.get("album")), provider=self.lookup_key, name=str(item.get("album")))
+        if item.get("duration"):
+            track.duration = int(item["duration"])
+        if item.get("thumbnail"):
+            track.metadata.images = UniqueList([MediaItemImage(type="thumb", path=str(item["thumbnail"]), provider=self.lookup_key, remotely_accessible=True)])
+        return track
+
     async def search(self, search_query: str, media_types: list[MediaType], limit: int = 10) -> SearchResults:
-        # MVP: song search only. Expand to album/artist/playlist mapping.
         result = SearchResults()
         if not media_types or MediaType.TRACK in media_types:
             data = await self._get_json("/search", q=search_query, type="song")
-            # TODO: map Innertube raw response into MA Track objects.
-            # For now return empty results but keep provider bootable.
-            _ = data
+            for item in (data.get("items") or [])[:limit]:
+                try:
+                    result.tracks.append(self._track(item))
+                except Exception:
+                    self.logger.debug("Skipping unparseable track item: %s", item)
         return result
 
+    async def get_track(self, prov_track_id: str) -> Track:
+        # MVP: minimal track. Improve by calling /next/{id} and mapping.
+        return Track(item_id=prov_track_id, provider=self.lookup_key, name=prov_track_id, provider_mappings={self._provider_mapping(prov_track_id)})
+
     async def get_stream_details(self, item_id: str, media_type: MediaType) -> StreamDetails:
-        # TODO: call resolver /stream/{item_id} once stream resolution is implemented.
         data = await self._get_json(f"/stream/{item_id}")
         url = data.get("url")
         if not url:
@@ -86,7 +132,7 @@ class SlapaChordProvider(MusicProvider):
         return StreamDetails(
             provider=self.lookup_key,
             item_id=item_id,
-            audio_format=data.get("audio_format"),
+            audio_format=None,
             media_type=media_type,
             stream_type=StreamType.HTTP,
             path=url,
