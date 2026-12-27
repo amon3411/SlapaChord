@@ -236,6 +236,24 @@ fun main() {
                 call.respond(Innertube.next(videoId))
             }
 
+            get("/track/{videoId}") {
+                val videoId = call.parameters["videoId"].orEmpty()
+                if (videoId.isBlank()) {
+                    call.respond(HttpStatusCode.BadRequest, buildJsonObject { put("error", "missing videoId") })
+                    return@get
+                }
+                val raw = Innertube.next(videoId)
+                val song = runCatching {
+                    InnertubeParser.parseWatchQueue(raw).firstOrNull { it.videoId == videoId }
+                        ?: InnertubeParser.parseWatchQueue(raw).firstOrNull()
+                }.getOrNull()
+                call.respond(buildJsonObject {
+                    put("videoId", videoId)
+                    if (song != null) put("item", jsonFmt.encodeToJsonElement(ItemDto.serializer(), song.toDto())) else put("item", JsonNull)
+                    put("raw", raw)
+                })
+            }
+
             // Resolve playable stream URL using BitChord's shared StreamResolver (InnerTubeX/NewPipe).
             get("/stream/{videoId}") {
                 val videoId = call.parameters["videoId"].orEmpty()
