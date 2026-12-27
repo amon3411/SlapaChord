@@ -38,11 +38,11 @@ buildscript {
  * from the phone's own APK (see app/build.gradle.kts), and Android refuses an
  * update whose versionCode is lower than the one installed.
  *
- * No "v" in the name — the in-app updater reads it as a number; the "v" is the
+ * No "v" in the name - the in-app updater reads it as a number; the "v" is the
  * release tag's alone.
  */
-extra["bitchordVersionCode"] = 48
-extra["bitchordVersionName"] = "1.12"
+extra["bitchordVersionCode"] = 49
+extra["bitchordVersionName"] = "1.12.1"
 
 /*
  * Bump this by hand before cutting each sideloaded test build ("beta2",

@@ -26,6 +26,13 @@ The TV app publishes state/availability and listens for commands (`play`, `pause
 
 4. Restart Home Assistant.
 
+## Use in Music Assistant / replace YouTube Music
+
+- In **Music Assistant → Settings → Players**, make sure the SlapaChord player is available (HA media player entities can be exposed to MA; the MQTT entity is `media_player.slapachord_tv`).
+- Set SlapaChord as the default/selected player for the room where you want it.
+- If you want SlapaChord/your own library to replace YouTube Music as the source, disable or remove the **YouTube Music** music provider in **Music Assistant → Settings → Music Providers** (or stop selecting it). Keep any other providers you still want.
+- In HA automations/scripts/dashboards, target `media_player.slapachord_tv` (or the MA-exposed player entity id) instead of the old YouTube Music target.
+
 ## Trippy Mode group
 
 When the SlapaChord player appears (MQTT `media_player.slapachord_tv`, and/or the Music Assistant player entity if you expose it through MA), add it to the Trippy Mode group so it follows the room scene.

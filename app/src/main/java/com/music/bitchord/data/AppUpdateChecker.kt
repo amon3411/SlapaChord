@@ -78,18 +78,15 @@ object AppUpdateChecker {
     private var activeCall: Call? = null
 
     /**
-     * Where releases are published, from v1.12 on. Builds before v1.11.1 still
-     * ask the repo's old address, kushagrasinghx/BitChord, and reach these
-     * releases only through GitHub's redirect for a transferred repo, which
-     * lasts as long as no new repo takes that old name.
+     * Where releases are published for this fork.
      */
-    private const val RELEASE_REPO = "TeamBitChord/BitChord"
+    private const val RELEASE_REPO = "amon3411/SlapaChord"
 
     private fun releasesUrl(repo: String) = "https://api.github.com/repos/$repo/releases"
     private fun latestReleaseUrl(repo: String) = "${releasesUrl(repo)}/latest"
     /** Newest first; how far back the TV app looks for the last release that shipped it. */
     private fun recentReleasesUrl(repo: String) = "${releasesUrl(repo)}?per_page=30"
-    private const val TV_APK_PREFIX = "BitChordTV-"
+    private const val TV_APK_PREFIX = "SlapaChordTV-"
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -167,7 +164,7 @@ object AppUpdateChecker {
      * A release only carries the TV app when the TV app changed, so the latest
      * release says nothing about it. This takes the highest-versioned TV APK
      * among the recent releases instead, reading the version off the file's
-     * name (`BitChordTV-v1.11.apk`) rather than the release's tag, so an older
+     * name (`SlapaChordTV-v1.11.apk`) rather than the release's tag, so an older
      * TV build attached to a newer release is not offered as that newer one.
      * Null when none of them has a TV APK for this device.
      */
@@ -217,11 +214,11 @@ object AppUpdateChecker {
      * One release carries the phone app and the TV app, each as a universal
      * APK plus per-ABI splits:
      *
-     *     BitChord-v1.8.apk     BitChord-v1.8_arm64-v8a.apk     ...
-     *     BitChordTV-v1.8.apk   BitChordTV-v1.8_arm64-v8a.apk   ...
+     *     SlapaChord-v1.8.apk     SlapaChord-v1.8_arm64-v8a.apk     ...
+     *     SlapaChordTV-v1.8.apk   SlapaChordTV-v1.8_arm64-v8a.apk   ...
      *
      * so this app's APKs are the ones named with its own
-     * [BuildConfig.UPDATE_APK_PREFIX] — "BitChord-" never matches a TV file,
+     * [BuildConfig.UPDATE_APK_PREFIX] - "SlapaChord-" never matches a TV file,
      * since the prefix ends at the hyphen. The universal build (no `_ABI`
      * suffix) is taken first, as it installs anywhere; failing that, the split
      * for this device's ABI. A release with neither leaves
