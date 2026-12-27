@@ -121,8 +121,51 @@ class SlapaChordProvider(MusicProvider):
         return result
 
     async def get_track(self, prov_track_id: str) -> Track:
-        # MVP: minimal track. Improve by calling /next/{id} and mapping.
-        return Track(item_id=prov_track_id, provider=self.lookup_key, name=prov_track_id, provider_mappings={self._provider_mapping(prov_track_id)})
+        data = await self._get_json(f"/next/{prov_track_id}")
+        # TODO: parse next response for full metadata. Return minimal track for now.
+        track = Track(item_id=prov_track_id, provider=self.lookup_key, name=prov_track_id, provider_mappings={self._provider_mapping(prov_track_id)})
+        return track
+
+    async def get_album(self, prov_album_id: str) -> Album:
+        data = await self._get_json(f"/album/{prov_album_id}")
+        name = str(data.get("title") or prov_album_id)
+        album = Album(item_id=prov_album_id, provider=self.lookup_key, name=name, provider_mappings={self._provider_mapping(prov_album_id)})
+        return album
+
+    async def get_artist(self, prov_artist_id: str) -> Artist:
+        data = await self._get_json(f"/artist/{prov_artist_id}")
+        name = str(data.get("title") or prov_artist_id)
+        artist = Artist(item_id=prov_artist_id, provider=self.lookup_key, name=name, provider_mappings={self._provider_mapping(prov_artist_id)})
+        return artist
+
+    async def get_playlist(self, prov_playlist_id: str) -> Playlist:
+        data = await self._get_json(f"/playlist/{prov_playlist_id}")
+        name = str(data.get("title") or prov_playlist_id)
+        playlist = Playlist(item_id=prov_playlist_id, provider=self.lookup_key, name=name, provider_mappings={self._provider_mapping(prov_playlist_id)})
+        return playlist
+
+    async def get_playlist_tracks(self, prov_playlist_id: str, page: int = 0) -> list[Track]:
+        if page > 0:
+            return []
+        data = await self._get_json(f"/playlist/{prov_playlist_id}")
+        tracks: list[Track] = []
+        for item in (data.get("items") or []):
+            try:
+                tracks.append(self._track(item))
+            except Exception:
+                self.logger.debug("Skipping unparseable playlist track: %s", item)
+        return tracks
+
+    async def get_album_tracks(self, prov_album_id: str) -> list[Track]:
+        data = await self._get_json(f"/album/{prov_album_id}")
+        tracks: list[Track] = []
+        for item in (data.get("items") or []):
+            try:
+                tracks.append(self._track(item))
+            except Exception:
+                self.logger.debug("Skipping unparseable album track: %s", item)
+        return tracks
+
 
     async def get_stream_details(self, item_id: str, media_type: MediaType) -> StreamDetails:
         data = await self._get_json(f"/stream/{item_id}")
@@ -139,3 +182,4 @@ class SlapaChordProvider(MusicProvider):
             can_seek=True,
             allow_seek=True,
         )
+

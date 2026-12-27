@@ -20,6 +20,7 @@ import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
@@ -60,6 +61,8 @@ data class SearchResponse(
     val items: List<ItemDto> = emptyList(),
     val raw: JsonObject? = null,
 )
+
+private val jsonFmt = Json { ignoreUnknownKeys = true; explicitNulls = false; encodeDefaults = true }
 
 private fun Song.toDto() = ItemDto(
     id = videoId,
@@ -154,6 +157,57 @@ fun main() {
                     return@get
                 }
                 call.respond(Innertube.browse(browseId))
+            }
+
+            get("/album/{browseId}") {
+                val browseId = call.parameters["browseId"].orEmpty()
+                if (browseId.isBlank()) {
+                    call.respond(HttpStatusCode.BadRequest, buildJsonObject { put("error", "missing browseId") })
+                    return@get
+                }
+                val raw = Innertube.browse(browseId)
+                val songs = runCatching { InnertubeParser.collectSongsDeep(raw).map { it.toDto() } }.getOrDefault(emptyList())
+                call.respond(buildJsonObject {
+                    put("browseId", browseId)
+                    put("type", "album")
+                    put("items", jsonFmt.encodeToJsonElement(kotlinx.serialization.builtins.ListSerializer(ItemDto.serializer()), songs))
+                    put("raw", raw)
+                })
+            }
+
+            get("/artist/{browseId}") {
+                val browseId = call.parameters["browseId"].orEmpty()
+                if (browseId.isBlank()) {
+                    call.respond(HttpStatusCode.BadRequest, buildJsonObject { put("error", "missing browseId") })
+                    return@get
+                }
+                val raw = Innertube.browse(browseId)
+                val songs = runCatching { InnertubeParser.collectSongsDeep(raw).map { it.toDto() } }.getOrDefault(emptyList())
+                call.respond(buildJsonObject {
+                    put("browseId", browseId)
+                    put("type", "artist")
+                    put("items", jsonFmt.encodeToJsonElement(kotlinx.serialization.builtins.ListSerializer(ItemDto.serializer()), songs))
+                    put("raw", raw)
+                })
+            }
+
+            get("/playlist/{browseId}") {
+                val browseId = call.parameters["browseId"].orEmpty()
+                if (browseId.isBlank()) {
+                    call.respond(HttpStatusCode.BadRequest, buildJsonObject { put("error", "missing browseId") })
+                    return@get
+                }
+                val raw = Innertube.browse(browseId)
+                val shelf = runCatching { InnertubeParser.parsePlaylistShelf(raw) }.getOrNull()
+                val songs = (shelf?.songs ?: runCatching { InnertubeParser.collectSongsDeep(raw) }.getOrDefault(emptyList())).map { it.toDto() }
+                call.respond(buildJsonObject {
+                    put("browseId", browseId)
+                    put("type", "playlist")
+                    val cont = shelf?.continuation
+                    if (cont != null) put("continuation", cont) else put("continuation", JsonNull)
+                    put("items", jsonFmt.encodeToJsonElement(kotlinx.serialization.builtins.ListSerializer(ItemDto.serializer()), songs))
+                    put("raw", raw)
+                })
             }
 
             // Next/track details (player-like metadata). Full stream URL resolution is TODO.
