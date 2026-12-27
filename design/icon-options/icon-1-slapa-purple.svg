@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.25" y2="1">
+      <stop offset="0%" stop-color="#FFBE0B"/>
+      <stop offset="55%" stop-color="#FB8500"/>
+      <stop offset="100%" stop-color="#D9480F"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#FFF6C7"/>
+      <stop offset="65%" stop-color="#FFD166"/>
+      <stop offset="100%" stop-color="#F59F00"/>
+    </radialGradient>
+    <radialGradient id="sunInner" cx="50%" cy="40%" r="45%">
+      <stop offset="0%" stop-color="#FFFBE6" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#FFF3BF" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="noteShadow" x="-10%" y="-10%" width="130%" height="150%">
+      <feDropShadow dx="0" dy="16" stdDeviation="10" flood-color="#7A2E00" flood-opacity="0.28"/>
+    </filter>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#7A2E00" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+
+  <!-- background -->
+  <rect width="1024" height="1024" rx="228" fill="url(#bg)"/>
+
+  <!-- outer sun rays -->
+  <g transform="translate(512 470)">
+    <g fill="#FFE8A3" opacity="0.32">
+      <!-- 16 rays -->
+      <g id="ray"><polygon points="0,-430 34,-330 -34,-330"/></g>
+      <use href="#ray" transform="rotate(0)"/><use href="#ray" transform="rotate(22.5)"/><use href="#ray" transform="rotate(45)"/><use href="#ray" transform="rotate(67.5)"/>
+      <use href="#ray" transform="rotate(90)"/><use href="#ray" transform="rotate(112.5)"/><use href="#ray" transform="rotate(135)"/><use href="#ray" transform="rotate(157.5)"/>
+      <use href="#ray" transform="rotate(180)"/><use href="#ray" transform="rotate(202.5)"/><use href="#ray" transform="rotate(225)"/><use href="#ray" transform="rotate(247.5)"/>
+      <use href="#ray" transform="rotate(270)"/><use href="#ray" transform="rotate(292.5)"/><use href="#ray" transform="rotate(315)"/><use href="#ray" transform="rotate(337.5)"/>
+    </g>
+    <!-- ray tips in turquoise for folk pop -->
+    <g fill="#0F766E" opacity="0.22">
+      <circle cx="0" cy="-395" r="10"/><circle cx="395" cy="0" r="10"/><circle cx="0" cy="395" r="10"/><circle cx="-395" cy="0" r="10"/>
+      <circle cx="279" cy="-279" r="8"/><circle cx="279" cy="279" r="8"/><circle cx="-279" cy="279" r="8"/><circle cx="-279" cy="-279" r="8"/>
+    </g>
+  </g>
+
+  <!-- sun disc -->
+  <circle cx="512" cy="474" r="272" fill="url(#sun)"/>
+  <circle cx="512" cy="474" r="272" fill="url(#sunInner)"/>
+  <circle cx="512" cy="474" r="272" fill="none" stroke="#B45309" stroke-width="10" opacity="0.22"/>
+  <circle cx="512" cy="474" r="236" fill="none" stroke="#C2410C" stroke-width="6" opacity="0.16"/>
+
+  <!-- folk decorative ring -->
+  <g fill="#0F766E" opacity="0.85">
+    <circle cx="512" cy="238" r="11"/><circle cx="748" cy="474" r="11"/><circle cx="512" cy="710" r="11"/><circle cx="276" cy="474" r="11"/>
+    <circle cx="679" cy="307" r="9"/><circle cx="679" cy="641" r="9"/><circle cx="345" cy="641" r="9"/><circle cx="345" cy="307" r="9"/>
+  </g>
+  <g fill="#D9480F" opacity="0.35">
+    <circle cx="620" cy="252" r="6"/><circle cx="732" cy="364" r="6"/><circle cx="732" cy="584" r="6"/><circle cx="620" cy="696" r="6"/>
+    <circle cx="404" cy="696" r="6"/><circle cx="292" cy="584" r="6"/><circle cx="292" cy="364" r="6"/><circle cx="404" cy="252" r="6"/>
+  </g>
+
+  <!-- music note (clean double note) -->
+  <g filter="url(#noteShadow)">
+    <!-- stems and beam -->
+    <path d="M430 598 L430 330 L668 278 L668 546" fill="none" stroke="#8C2D10" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M430 330 L668 278 L668 356 L430 408 Z" fill="#9A3412"/>
+    <path d="M430 330 L668 278 L668 356 L430 408 Z" fill="none" stroke="#7C2D12" stroke-width="10" stroke-linejoin="round"/>
+    <!-- note heads -->
+    <ellipse cx="382" cy="610" rx="62" ry="46" fill="#9A3412" transform="rotate(-18 382 610)"/>
+    <ellipse cx="382" cy="610" rx="62" ry="46" fill="none" stroke="#7C2D12" stroke-width="10" transform="rotate(-18 382 610)"/>
+    <ellipse cx="620" cy="558" rx="62" ry="46" fill="#9A3412" transform="rotate(-18 620 558)"/>
+    <ellipse cx="620" cy="558" rx="62" ry="46" fill="none" stroke="#7C2D12" stroke-width="10" transform="rotate(-18 620 558)"/>
+    <!-- inner highlight -->
+    <ellipse cx="374" cy="602" rx="34" ry="22" fill="#C2410C" opacity="0.35" transform="rotate(-18 374 602)"/>
+    <ellipse cx="612" cy="550" rx="34" ry="22" fill="#C2410C" opacity="0.35" transform="rotate(-18 612 550)"/>
+  </g>
+
+  <!-- small decorative sparkles -->
+  <g fill="#FFF7ED" opacity="0.75">
+    <path d="M770 290 L782 320 L812 332 L782 344 L770 374 L758 344 L728 332 L758 320 Z"/>
+    <path d="M250 700 L260 724 L284 734 L260 744 L250 768 L240 744 L216 734 L240 724 Z" transform="scale(0.8) translate(62 186)"/>
+  </g>
+
+  <!-- bottom folk accent -->
+  <g filter="url(#soft)">
+    <path d="M452 800 L482 830 L512 800 L542 830 L572 800" fill="none" stroke="#7C2D12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/>
+  </g>
+</svg>

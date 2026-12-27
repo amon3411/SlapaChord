@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#00A896"/>
+      <stop offset="100%" stop-color="#05668D"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#023047" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="228" fill="url(#bg)"/>
+  <!-- papel picado style frame -->
+  <g fill="#F8F4E8">
+    <rect x="110" y="110" width="804" height="804" rx="90"/>
+  </g>
+  <g fill="url(#bg)" opacity="0.08">
+    <circle cx="512" cy="512" r="320"/>
+  </g>
+  <!-- scalloped edge feel -->
+  <g fill="#00A896">
+    <circle cx="170" cy="110" r="28"/><circle cx="250" cy="110" r="28"/><circle cx="330" cy="110" r="28"/><circle cx="410" cy="110" r="28"/><circle cx="490" cy="110" r="28"/><circle cx="570" cy="110" r="28"/><circle cx="650" cy="110" r="28"/><circle cx="730" cy="110" r="28"/><circle cx="810" cy="110" r="28"/>
+    <circle cx="170" cy="914" r="28"/><circle cx="250" cy="914" r="28"/><circle cx="330" cy="914" r="28"/><circle cx="410" cy="914" r="28"/><circle cx="490" cy="914" r="28"/><circle cx="570" cy="914" r="28"/><circle cx="650" cy="914" r="28"/><circle cx="730" cy="914" r="28"/><circle cx="810" cy="914" r="28"/>
+  </g>
+  <!-- center motif -->
+  <g filter="url(#shadow)">
+    <circle cx="512" cy="500" r="220" fill="#F25C54" />
+    <circle cx="512" cy="500" r="190" fill="none" stroke="#F8F4E8" stroke-width="10" opacity="0.8"/>
+    <circle cx="512" cy="500" r="150" fill="none" stroke="#FFD166" stroke-width="8" opacity="0.9"/>
+  </g>
+  <!-- stylized S soundwave (slap) -->
+  <g fill="none" stroke="#F8F4E8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M430 390 C 500 330, 610 340, 640 410 C 665 470, 620 520, 540 535 C 455 550, 400 585, 415 650 C 430 705, 520 730, 610 680" stroke-width="44"/>
+  </g>
+  <!-- small music dots -->
+  <g fill="#FFD166">
+    <circle cx="430" cy="390" r="22"/><circle cx="610" cy="680" r="22"/>
+  </g>
+  <!-- folk flowers -->
+  <g>
+    <g transform="translate(240,260)">
+      <circle r="18" fill="#FFD166"/><circle cx="0" cy="-28" r="12" fill="#F25C54"/><circle cx="24" cy="-14" r="12" fill="#F25C54"/><circle cx="24" cy="14" r="12" fill="#F25C54"/><circle cx="0" cy="28" r="12" fill="#F25C54"/><circle cx="-24" cy="14" r="12" fill="#F25C54"/><circle cx="-24" cy="-14" r="12" fill="#F25C54"/>
+    </g>
+    <g transform="translate(784,740)">
+      <circle r="18" fill="#FFD166"/><circle cx="0" cy="-28" r="12" fill="#06B6D4"/><circle cx="24" cy="-14" r="12" fill="#06B6D4"/><circle cx="24" cy="14" r="12" fill="#06B6D4"/><circle cx="0" cy="28" r="12" fill="#06B6D4"/><circle cx="-24" cy="14" r="12" fill="#06B6D4"/><circle cx="-24" cy="-14" r="12" fill="#06B6D4"/>
+    </g>
+  </g>
+  <!-- bottom label bar -->
+  <rect x="332" y="790" width="360" height="54" rx="27" fill="#05668D" opacity="0.12"/>
+</svg>

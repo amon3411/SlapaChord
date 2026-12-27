@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#1F1147"/>
+      <stop offset="100%" stop-color="#120A2A"/>
+    </linearGradient>
+    <linearGradient id="heart" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF5FA2"/>
+      <stop offset="100%" stop-color="#D90429"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFD166"/>
+      <stop offset="100%" stop-color="#F97316"/>
+    </linearGradient>
+    <filter id="glow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="228" fill="url(#bg)"/>
+  <!-- papel picado corners -->
+  <g fill="#06B6D4" opacity="0.18">
+    <path d="M0 0 L220 0 L0 220 Z"/><path d="M1024 0 L804 0 L1024 220 Z"/>
+    <path d="M0 1024 L220 1024 L0 804 Z"/><path d="M1024 1024 L804 1024 L1024 804 Z"/>
+  </g>
+  <!-- rays -->
+  <g stroke="#F59E0B" stroke-width="10" opacity="0.7">
+    <line x1="512" y1="160" x2="512" y2="230"/><line x1="360" y1="190" x2="390" y2="255"/>
+    <line x1="664" y1="190" x2="634" y2="255"/><line x1="250" y1="280" x2="305" y2="320"/>
+    <line x1="774" y1="280" x2="719" y2="320"/>
+  </g>
+  <!-- heart -->
+  <g filter="url(#glow)">
+    <path d="M512 760 C 300 620, 210 500, 260 380 C 300 290, 400 260, 512 360 C 624 260, 724 290, 764 380 C 814 500, 724 620, 512 760 Z" fill="url(#heart)"/>
+    <path d="M512 720 C 330 600, 255 500, 295 395 C 330 320, 410 300, 512 392 C 614 300, 694 320, 729 395 C 769 500, 694 600, 512 720 Z" fill="none" stroke="#FFD6E7" stroke-width="8" opacity="0.45"/>
+  </g>
+  <!-- flame top -->
+  <path d="M512 210 C 560 270, 600 320, 590 370 C 582 410, 552 440, 512 455 C 472 440, 442 410, 434 370 C 424 320, 464 270, 512 210 Z" fill="url(#flame)"/>
+  <path d="M512 285 C 535 320, 555 350, 548 380 C 542 402, 528 418, 512 426 C 496 418, 482 402, 476 380 C 469 350, 489 320, 512 285 Z" fill="#FFF3BF"/>
+  <!-- music note inside heart -->
+  <g fill="#FFF7ED">
+    <path d="M560 420 L560 610 C560 640 532 662 500 662 C468 662 440 640 440 610 C440 580 468 558 500 558 C524 558 545 566 560 580 L560 470 L645 450 L645 575 C645 605 617 627 585 627 C568 627 552 621 540 610" />
+  </g>
+  <!-- decorative dots -->
+  <g fill="#2DD4BF">
+    <circle cx="512" y="820" r="10"/><circle cx="470" cy="840" r="7"/><circle cx="554" cy="840" r="7"/>
+  </g>
+  <!-- border -->
+  <rect x="70" y="70" width="884" height="884" rx="180" fill="none" stroke="#FDE68A" stroke-width="6" opacity="0.25"/>
+</svg>
