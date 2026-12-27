@@ -111,13 +111,35 @@ class SlapaChordProvider(MusicProvider):
 
     async def search(self, search_query: str, media_types: list[MediaType], limit: int = 10) -> SearchResults:
         result = SearchResults()
-        if not media_types or MediaType.TRACK in media_types:
+        types = media_types or [MediaType.TRACK, MediaType.ALBUM, MediaType.ARTIST, MediaType.PLAYLIST]
+        if MediaType.TRACK in types:
             data = await self._get_json("/search", q=search_query, type="song")
             for item in (data.get("items") or [])[:limit]:
                 try:
                     result.tracks.append(self._track(item))
                 except Exception:
                     self.logger.debug("Skipping unparseable track item: %s", item)
+        if MediaType.ALBUM in types:
+            data = await self._get_json("/search", q=search_query, type="album")
+            for item in (data.get("items") or [])[:limit]:
+                try:
+                    result.albums.append(Album(item_id=str(item.get("id")), provider=self.lookup_key, name=str(item.get("title") or "Unknown"), provider_mappings={self._provider_mapping(str(item.get("id")))}))
+                except Exception:
+                    self.logger.debug("Skipping unparseable album item: %s", item)
+        if MediaType.ARTIST in types:
+            data = await self._get_json("/search", q=search_query, type="artist")
+            for item in (data.get("items") or [])[:limit]:
+                try:
+                    result.artists.append(Artist(item_id=str(item.get("id")), provider=self.lookup_key, name=str(item.get("title") or "Unknown"), provider_mappings={self._provider_mapping(str(item.get("id")))}))
+                except Exception:
+                    self.logger.debug("Skipping unparseable artist item: %s", item)
+        if MediaType.PLAYLIST in types:
+            data = await self._get_json("/search", q=search_query, type="playlist")
+            for item in (data.get("items") or [])[:limit]:
+                try:
+                    result.playlists.append(Playlist(item_id=str(item.get("id")), provider=self.lookup_key, name=str(item.get("title") or "Unknown"), provider_mappings={self._provider_mapping(str(item.get("id")))}))
+                except Exception:
+                    self.logger.debug("Skipping unparseable playlist item: %s", item)
         return result
 
     async def get_track(self, prov_track_id: str) -> Track:
@@ -183,5 +205,6 @@ class SlapaChordProvider(MusicProvider):
             can_seek=True,
             allow_seek=True,
         )
+
 
 
