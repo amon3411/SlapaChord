@@ -1,4 +1,4 @@
-name: Release (SlapaChord TV)
+name: Release (SlapaChord)
 
 on:
   push:
@@ -10,8 +10,8 @@ permissions:
   contents: write
 
 jobs:
-  release-tv:
-    name: Build and release signed TV APK
+  release:
+    name: Build and release signed APKs
     runs-on: ubuntu-latest
 
     steps:
@@ -54,17 +54,32 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build signed prod release APK (TV)
-        run: ./gradlew :tv:assembleProdRelease
+      - name: Build signed prod release APKs (phone + TV)
+        run: ./gradlew :app:assembleProdRelease :tv:assembleProdRelease
 
       - name: Collect release APKs
         run: |
           mkdir -p dist
           VERSION="${GITHUB_REF_NAME#v}"
-          if [ -z "$VERSION" ] || [ "$VERSION" = "$GITHUB_REF_NAME" ] && [ "${GITHUB_REF_TYPE}" != "tag" ]; then
-            VERSION=$(grep -oP 'versionName\s*=\s*"\K[^"]+' tv/build.gradle.kts | head -1)
+          if [ -z "$VERSION" ] || { [ "$VERSION" = "$GITHUB_REF_NAME" ] && [ "${GITHUB_REF_TYPE}" != "tag" ]; }; then
+            VERSION=$(grep -oP 'extra\["bitchordVersionName"\]\s*=\s*"\K[^"]+' build.gradle.kts | head -1)
           fi
+
+          for apk in app/build/outputs/apk/prod/release/*.apk; do
+            [ -f "$apk" ] || continue
+            base=$(basename "$apk")
+            abi=""
+            case "$base" in
+              *arm64-v8a*)   abi="_arm64-v8a" ;;
+              *armeabi-v7a*) abi="_armeabi-v7a" ;;
+              *x86_64*)      abi="_x86_64" ;;
+              *universal*)   abi="" ;;
+            esac
+            cp "$apk" "dist/SlapaChord-v${VERSION}${abi}.apk"
+          done
+
           for apk in tv/build/outputs/apk/prod/release/*.apk; do
+            [ -f "$apk" ] || continue
             base=$(basename "$apk")
             abi=""
             case "$base" in
@@ -75,6 +90,7 @@ jobs:
             esac
             cp "$apk" "dist/SlapaChordTV-v${VERSION}${abi}.apk"
           done
+
           echo "=== dist ==="
           ls -lh dist/
 
