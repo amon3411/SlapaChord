@@ -271,12 +271,12 @@ fun TvSettingsScreen(
                 )
             }
 
-            item { TvListHeader("Display") }
+            item { TvListHeader("Themes") }
             item {
                 TvListRow(
-                    title = "Appearance",
+                    title = "Theme",
                     value = com.music.bitchord.ui.tv.theme.SlapaThemes.titleFor(themeId),
-                    onFocused = { blurb = "The background behind SlapaChord's pages." },
+                    onFocused = { blurb = "Choose a SlapaChord skin for the background and colors." },
                     onClick = { sheet = SettingsSheet.Theme },
                 )
             }
@@ -291,6 +291,8 @@ fun TvSettingsScreen(
                     },
                 )
             }
+
+            item { TvListHeader("Display") }
             item {
                 TvListRow(
                     title = "Interface Size",
