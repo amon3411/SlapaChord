@@ -2,6 +2,7 @@ package com.music.bitchord.resolver
 
 import com.music.bitchord.data.innertube.Innertube
 import com.music.bitchord.data.innertube.InnertubeParser
+import com.music.bitchord.data.innertube.InnerTubeXResolver
 import com.music.bitchord.data.innertube.StreamResolver
 import com.music.bitchord.data.model.SearchResult
 import com.music.bitchord.data.model.Song
@@ -230,10 +231,13 @@ fun main() {
                 val result = runCatching {
                     val url = StreamResolver.resolve(videoId)
                     val loudnessDb = StreamResolver.loudnessDbFor(videoId)
+                    val headers = InnerTubeXResolver.headersFor(url).orEmpty()
                     buildJsonObject {
                         put("videoId", videoId)
                         put("url", url)
-                        putJsonObject("headers") { }
+                        putJsonObject("headers") {
+                            headers.forEach { (k, v) -> put(k, v) }
+                        }
                         if (loudnessDb != null) put("loudnessDb", loudnessDb) else put("loudnessDb", JsonNull)
                     }
                 }

@@ -179,7 +179,9 @@ class SlapaChordProvider(MusicProvider):
             media_type=media_type,
             stream_type=StreamType.HTTP,
             path=url,
+            headers=data.get("headers") or {},
             can_seek=True,
             allow_seek=True,
         )
+
 
