@@ -14,6 +14,7 @@ import io.ktor.server.engine.embeddedServer
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
+import io.ktor.server.response.respondText
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
@@ -109,6 +110,20 @@ fun main() {
                     put("ok", true)
                     put("service", "slapachord-resolver")
                 })
+            }
+
+            get("/") {
+                val signedIn = !Innertube.cookie.isNullOrBlank()
+                call.respondText(
+                    """<!doctype html><html><head><meta charset="utf-8"><title>SlapaChord Resolver</title></head>
+                    <body style="font-family:system-ui;max-width:720px;margin:40px auto;padding:0 16px">
+                    <h2>SlapaChord Resolver</h2>
+                    <p>Status: ${if (signedIn) "signed in (cookie set)" else "not signed in"}</p>
+                    <p>POST /auth JSON {"cookie":"..."} with your YouTube Music cookie (same account as BitChord).</p>
+                    <p>Endpoints: /health /search?q= /stream/{videoId} /album/{browseId} /artist/{browseId} /playlist/{browseId}</p>
+                    </body></html>""".trimIndent(),
+                    io.ktor.http.ContentType.Text.Html
+                )
             }
 
             route("/auth") {
