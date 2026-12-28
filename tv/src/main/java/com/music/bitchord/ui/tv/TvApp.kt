@@ -110,6 +110,7 @@ fun TvApp(
     playerState: PlayerState,
     modifier: Modifier = Modifier,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val setupVersionCompleted by TvSettings.tvSetupVersionCompleted.collectAsState()
     var isRunningSetup by remember(setupVersionCompleted) { mutableStateOf(setupVersionCompleted == 0) }
     var isNowPlayingOpen by remember { mutableStateOf(false) }
@@ -172,6 +173,18 @@ fun TvApp(
     // "Software Update" row reopens it after it is dismissed.
     val update by viewModel.updateAvailable.collectAsState()
     var updateDismissed by remember { mutableStateOf(false) }
+    val updateDownloadState by com.music.bitchord.data.AppUpdateChecker.download.collectAsState()
+    LaunchedEffect(update, isRunningSetup) {
+        if (update != null && !isRunningSetup) {
+            com.music.bitchord.data.AppUpdateChecker.startDownload(context)
+        }
+    }
+    LaunchedEffect(updateDownloadState, update) {
+        val ready = updateDownloadState as? com.music.bitchord.data.AppUpdateChecker.DownloadState.Ready
+        if (ready != null && update != null) {
+            com.music.bitchord.data.AppUpdateChecker.installApk(context, ready.file)
+        }
+    }
 
     val spatialAudio by TvSettings.spatialAudioEnabled.collectAsState()
     LaunchedEffect(spatialAudio) {

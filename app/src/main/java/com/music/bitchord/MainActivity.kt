@@ -970,7 +970,16 @@ private fun BitChordApp(
     LaunchedEffect(updateNotice) {
         if (updateNotice != null && !updateDialogShown) {
             updateDialogShown = true
-            showUpdateDialog = true
+            // Auto-download on boot when an update is available.
+            AppUpdateChecker.startDownload(context)
+        }
+    }
+    val updateDownloadState by AppUpdateChecker.download.collectAsStateWithLifecycle()
+    LaunchedEffect(updateDownloadState, updateNotice) {
+        val ready = updateDownloadState as? AppUpdateChecker.DownloadState.Ready
+        if (ready != null && updateNotice != null) {
+            // Auto-handoff to system installer once per ready download.
+            AppUpdateChecker.installApk(context, ready.file)
         }
     }
     val query by viewModel.query.collectAsStateWithLifecycle()
