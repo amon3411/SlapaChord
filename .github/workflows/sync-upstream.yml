@@ -1,0 +1,37 @@
+name: Sync upstream (BitChord)
+
+on:
+  workflow_dispatch:
+    inputs:
+      upstream_branch:
+        description: 'Upstream branch to merge'
+        required: false
+        default: 'main'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Add upstream and merge
+        run: |
+          git remote add upstream https://github.com/TeamBitChord/BitChord.git || true
+          git fetch upstream ${{ inputs.upstream_branch }}
+          git checkout main
+          git merge --no-edit upstream/${{ inputs.upstream_branch }}
+
+      - name: Push
+        run: git push origin main

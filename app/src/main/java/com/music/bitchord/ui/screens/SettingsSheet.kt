@@ -162,6 +162,7 @@ import com.music.bitchord.data.LocalMediaRepository
 import com.music.bitchord.data.NerdStats
 import com.music.bitchord.data.listentogether.ListenTogether
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.data.settings.PhoneSkin
 import com.music.bitchord.data.settings.OutputPcmMode
 import com.music.bitchord.data.settings.BitPerfectMode
 import com.music.bitchord.playback.AudioOutputStatus
@@ -296,6 +297,7 @@ fun SettingsScreen(
     val lyricsSources by AppSettings.lyricsSources.collectAsStateWithLifecycle()
     val translationLanguage by AppSettings.translationLanguage.collectAsStateWithLifecycle()
     val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
+    val phoneSkin by AppSettings.phoneSkin.collectAsStateWithLifecycle()
     val appFont by AppSettings.appFont.collectAsStateWithLifecycle()
     val sessionId by AppSettings.audioSessionId.collectAsStateWithLifecycle()
     val outputPcmMode by AppSettings.outputPcmMode.collectAsStateWithLifecycle()
@@ -1305,6 +1307,19 @@ fun SettingsScreen(
                     selectedIndex = ThemeMode.entries.indexOf(theme),
                     onSelect = { AppSettings.setThemeMode(ThemeMode.entries[it]) },
                     modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+                )
+            }
+            val skinTitle = "Skin"
+            row(skinTitle, "theme skin", "barrio gold", "nuyorican", "coqui", "puerto rican", "mexican") {
+                SettingsRow(
+                    icon = SfIcons.Appearance,
+                    title = skinTitle,
+                    subtitle = phoneSkin.description,
+                    value = phoneSkin.label,
+                    onClick = {
+                        val next = PhoneSkin.entries.toTypedArray()
+                        AppSettings.setPhoneSkin(next[(next.indexOf(phoneSkin) + 1) % next.size])
+                    },
                 )
             }
             val fontTitle = stringResource(R.string.font)

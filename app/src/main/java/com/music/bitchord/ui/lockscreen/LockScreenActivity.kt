@@ -115,7 +115,8 @@ class LockScreenActivity : ComponentActivity() {
                 onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
             }
             BackHandler { dismissToSystemLockScreen() }
-            BitChordTheme(darkTheme = true, font = appFont) {
+            val phoneSkin by AppSettings.phoneSkin.collectAsStateWithLifecycle()
+            BitChordTheme(darkTheme = true, font = appFont, skin = phoneSkin) {
                 LockScreenPlayer(
                     unlockCancels = unlockCancels,
                     onUnlock = ::requestUnlock,

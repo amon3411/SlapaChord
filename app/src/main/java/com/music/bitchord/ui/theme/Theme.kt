@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.music.bitchord.R
 import com.music.bitchord.data.settings.AppFont
+import com.music.bitchord.data.settings.PhoneSkin
 
 // Apple Music's signature red. No longer the primary accent, but kept for the
 // spots (Replay's rank badge) that want that specific red regardless of theme.
@@ -47,6 +48,56 @@ private val LightColors = lightColorScheme(
     onSurfaceVariant = Color(0xFF6E6E73),
     outline = Color(0xFFE5E5EA),
 )
+
+private val BarrioGoldColors = darkColorScheme(
+    primary = Color(0xFFD4AF37),
+    onPrimary = Color(0xFF1A0D0D),
+    secondary = Color(0xFFB11226),
+    onSecondary = Color(0xFFFFF8E7),
+    background = Color(0xFF1A0D0D),
+    onBackground = Color(0xFFFFF8E7),
+    surface = Color(0xFF241313),
+    onSurface = Color(0xFFFFF8E7),
+    surfaceVariant = Color(0xFF3A1C1C),
+    onSurfaceVariant = Color(0xFFE8D8B8),
+    outline = Color(0xFF6A4A2E),
+)
+
+private val NuyoricanMidnightColors = darkColorScheme(
+    primary = Color(0xFFEF3340),
+    onPrimary = Color(0xFFFFFFFF),
+    secondary = Color(0xFF3A86FF),
+    onSecondary = Color(0xFFFFFFFF),
+    background = Color(0xFF0B1C2D),
+    onBackground = Color(0xFFF7FAFF),
+    surface = Color(0xFF102437),
+    onSurface = Color(0xFFF7FAFF),
+    surfaceVariant = Color(0xFF19344F),
+    onSurfaceVariant = Color(0xFFD3DDF0),
+    outline = Color(0xFF35516E),
+)
+
+private val CoquiVibesColors = darkColorScheme(
+    primary = Color(0xFF2EC4B6),
+    onPrimary = Color(0xFF10211F),
+    secondary = Color(0xFFFF9F1C),
+    onSecondary = Color(0xFF1C1410),
+    background = Color(0xFF1C1410),
+    onBackground = Color(0xFFFFF7EF),
+    surface = Color(0xFF261B16),
+    onSurface = Color(0xFFFFF7EF),
+    surfaceVariant = Color(0xFF35261E),
+    onSurfaceVariant = Color(0xFFE6D6C8),
+    outline = Color(0xFF6A4F3E),
+)
+
+private fun phoneScheme(skin: PhoneSkin, darkTheme: Boolean) = when {
+    !darkTheme -> LightColors
+    skin == PhoneSkin.BARRIO_GOLD -> BarrioGoldColors
+    skin == PhoneSkin.NUYORICAN_MIDNIGHT -> NuyoricanMidnightColors
+    skin == PhoneSkin.COQUI_VIBES -> CoquiVibesColors
+    else -> DarkColors
+}
 
 /**
  * SF Pro Display, the face Apple Music itself is set in, drawn one weight
@@ -167,11 +218,12 @@ private fun Typography.withFamily(family: FontFamily) = Typography(
 fun BitChordTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     font: AppFont = AppFont.DEFAULT,
+    skin: PhoneSkin = PhoneSkin.DEFAULT,
     content: @Composable () -> Unit,
 ) {
     val isPersian = LocalConfiguration.current.locales.get(0)?.language == "fa"
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = phoneScheme(skin, darkTheme),
         typography = when {
             isPersian -> VazirmatnTypography
             font == AppFont.LEGACY -> LegacyTypography
