@@ -24,6 +24,14 @@ async def get_config_entries(
             value=values.get("resolver_url", "http://127.0.0.1:8787"),
         ),
         ConfigEntry(
+            key="resolver_token",
+            type=ConfigValueType.SECURE_STRING,
+            label="Resolver token (if RESOLVER_TOKEN is set on the resolver)",
+            required=False,
+            default_value="",
+            value=values.get("resolver_token", ""),
+        ),
+        ConfigEntry(
             key="ytmusic_cookie",
             type=ConfigValueType.SECURE_STRING,
             label="YouTube Music cookie (same as BitChord)",

@@ -6,6 +6,16 @@ services:
     container_name: slapachord-resolver
     environment:
       - PORT=8787
+      - HOST=0.0.0.0
+      - COOKIE_FILE=/data/ytmusic_cookie.txt
+      # Optional but recommended on LAN: set RESOLVER_TOKEN and configure the
+      # same token in the MA provider. Leave unset only on a trusted LAN.
+      # - RESOLVER_TOKEN=change-me
+    volumes:
+      - slapachord-resolver-data:/data
     ports:
       - "8787:8787"
     restart: unless-stopped
+
+volumes:
+  slapachord-resolver-data:

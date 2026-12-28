@@ -12,7 +12,16 @@ from typing import Any
 
 import aiohttp
 
-from music_assistant_models.enums import MediaType, ProviderFeature, StreamType
+from urllib.parse import parse_qs, urlparse
+import time
+
+from music_assistant_models.enums import (
+    ContentType,
+    MediaItemImageType,
+    MediaType,
+    ProviderFeature,
+    StreamType,
+)
 from music_assistant_models.media_items import (
     Album,
     Artist,
@@ -24,7 +33,7 @@ from music_assistant_models.media_items import (
     Track,
     UniqueList,
 )
-from music_assistant_models.streamdetails import StreamDetails
+from music_assistant_models.streamdetails import AudioFormat, StreamDetails
 
 from music_assistant.models.music_provider import MusicProvider
 
@@ -37,30 +46,6 @@ async def setup(mass, manifest, config):
     return SlapaChordProvider(mass, manifest, config, SUPPORTED_FEATURES)
 
 
-async def get_config_entries(mass, instance_id=None, action=None, values=None):
-    # Minimal config entries; adjust keys to match MA's config helper in your MA version.
-    from music_assistant_models.config_entries import ConfigEntry, ConfigValueType
-
-    return (
-        ConfigEntry(
-            key="resolver_url",
-            type=ConfigValueType.STRING,
-            label="Resolver URL",
-            required=True,
-            default_value="http://127.0.0.1:8787",
-            value=values.get("resolver_url") if values else "http://127.0.0.1:8787",
-        ),
-        ConfigEntry(
-            key="ytmusic_cookie",
-            type=ConfigValueType.SECURE_STRING,
-            label="YouTube Music cookie (same as BitChord)",
-            required=False,
-            default_value="",
-            value=values.get("ytmusic_cookie") if values else "",
-        ),
-    )
-
-
 class SlapaChordProvider(MusicProvider):
     """MA provider backed by a SlapaChord/BitChord resolver service."""
 
@@ -69,6 +54,7 @@ class SlapaChordProvider(MusicProvider):
         self._session: aiohttp.ClientSession | None = None
         self._base_url = str(self.config.get_value("resolver_url") or "http://127.0.0.1:8787").rstrip("/")
         self._cookie = str(self.config.get_value("ytmusic_cookie") or "")
+        self._token = str(self.config.get_value("resolver_token") or "")
 
     async def handle_async_init(self) -> None:
         self._session = aiohttp.ClientSession()
@@ -80,20 +66,29 @@ class SlapaChordProvider(MusicProvider):
             await self._session.close()
             self._session = None
 
+    def _auth_headers(self) -> dict[str, str] | None:
+        return {"Authorization": f"Bearer {self._token}"} if self._token else None
+
     async def _get_json(self, path: str, **params: Any) -> dict[str, Any]:
         assert self._session
-        async with self._session.get(f"{self._base_url}{path}", params=params, timeout=aiohttp.ClientTimeout(total=30)) as resp:
+        async with self._session.get(f"{self._base_url}{path}", params=params, headers=self._auth_headers(), timeout=aiohttp.ClientTimeout(total=30)) as resp:
             resp.raise_for_status()
             return await resp.json()
 
     async def _post_json(self, path: str, body: dict[str, Any]) -> dict[str, Any]:
         assert self._session
-        async with self._session.post(f"{self._base_url}{path}", json=body, timeout=aiohttp.ClientTimeout(total=30)) as resp:
+        async with self._session.post(f"{self._base_url}{path}", json=body, headers=self._auth_headers(), timeout=aiohttp.ClientTimeout(total=30)) as resp:
             resp.raise_for_status()
             return await resp.json()
 
     def _provider_mapping(self, item_id: str, url: str | None = None) -> ProviderMapping:
-        return ProviderMapping(item_id=item_id, provider_domain=self.domain, provider_instance=self.instance_id, url=url)
+        return ProviderMapping(
+            item_id=item_id,
+            provider_domain=self.domain,
+            provider_instance=self.instance_id,
+            url=url,
+            audio_format=AudioFormat(content_type=ContentType.OPUS),
+        )
 
     def _track(self, item: dict[str, Any]) -> Track:
         track_id = str(item.get("videoId") or item.get("id"))
@@ -106,7 +101,7 @@ class SlapaChordProvider(MusicProvider):
         if item.get("duration"):
             track.duration = int(item["duration"])
         if item.get("thumbnail"):
-            track.metadata.images = UniqueList([MediaItemImage(type="thumb", path=str(item["thumbnail"]), provider=self.lookup_key, remotely_accessible=True)])
+            track.metadata.images = UniqueList([MediaItemImage(type=MediaItemImageType.THUMB, path=str(item["thumbnail"]), provider=self.lookup_key, remotely_accessible=True)])
         return track
 
     async def search(self, search_query: str, media_types: list[MediaType], limit: int = 10) -> SearchResults:
@@ -195,16 +190,33 @@ class SlapaChordProvider(MusicProvider):
         url = data.get("url")
         if not url:
             raise RuntimeError(data.get("message") or "Stream not available")
+        # googlevideo URLs carry mime + expire: report the real format/expiry
+        # so MA doesn't treat the stream as unknown/permanent.
+        params = parse_qs(urlparse(url).query)
+        content_type = ContentType.OPUS
+        if mime := params.get("mime", [None])[0]:
+            subtype = mime.split("/")[-1].split(";")[0].strip()
+            parsed_type = ContentType.try_parse(subtype)
+            if parsed_type != ContentType.UNKNOWN:
+                content_type = parsed_type
+        expiration = None
+        if expire_ts := params.get("expire", [None])[0]:
+            try:
+                expiration = max(60, int(expire_ts) - int(time.time()))
+            except (TypeError, ValueError):
+                expiration = None
         return StreamDetails(
-            provider=self.lookup_key,
+            provider=self.instance_id,
             item_id=item_id,
-            audio_format=None,
+            audio_format=AudioFormat(content_type=content_type),
             media_type=media_type,
             stream_type=StreamType.HTTP,
             path=url,
             headers=data.get("headers") or {},
-            can_seek=True,
+            can_seek=False,
             allow_seek=True,
+            expiration=expiration,
+            data={"headers": data.get("headers") or {}},
         )
 
 

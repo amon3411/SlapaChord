@@ -9,8 +9,10 @@ This folder contains a Music Assistant custom music provider that talks to the l
 ## Status
 - ✅ Resolver compiles and smoke-tested locally (search + real stream URL resolution)
 - ✅ Endpoints: `/health`, `/auth`, `/search`, `/browse/{browseId}`, `/album/{browseId}`, `/artist/{browseId}`, `/playlist/{browseId}`, `/next/{videoId}`, `/stream/{videoId}`
-- ✅ MA provider scaffold: config flow (resolver URL + YT Music cookie), search mapping, stream details with headers
-- ⚠️ TODO: full MA metadata mapping (track/album/artist/playlist details), audio format fidelity, browse/library sync, YT Music login parity with BitChord
+- ✅ MA provider: config flow (resolver URL + optional resolver token + YT Music cookie), search mapping, stream details with real `AudioFormat`/expiry parsed from the stream URL
+- ✅ Resolver hardening: configurable bind host (`HOST`, default `127.0.0.1`; Docker sets `0.0.0.0`), optional bearer token (`RESOLVER_TOKEN`, `/health` stays open), YouTube cookie persisted to `COOKIE_FILE` (or `YTMUSIC_COOKIE` env)
+- ⚠️ Install on a given MA server still needs an authenticated MA admin session (or direct access to its data dir): copy `slapachord/` into the server's custom/community providers folder and restart, then add the provider in the UI. A staged copy for the author's HA host lives at `/share/music_assistant/custom_providers/slapachord` on `192.168.1.104`.
+- ⚠️ TODO: full MA metadata mapping (track/album/artist/playlist details), browse/library sync, YT Music login parity with BitChord
 
 ## Run resolver
 From repo root:

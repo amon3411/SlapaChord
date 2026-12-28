@@ -9,6 +9,10 @@ import com.music.bitchord.data.model.Song
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.install
+import io.ktor.server.auth.Authentication
+import io.ktor.server.auth.UserIdPrincipal
+import io.ktor.server.auth.authenticate
+import io.ktor.server.auth.bearer
 import io.ktor.server.cio.CIO
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
@@ -98,11 +102,39 @@ private fun SearchResult.toDto(): ItemDto? = when (this) {
     }
 }
 
+private val cookieFile: java.io.File? = System.getenv("COOKIE_FILE")?.takeIf { it.isNotBlank() }?.let { java.io.File(it) }
+
+private fun loadCookie() {
+    val fromEnv = System.getenv("YTMUSIC_COOKIE")?.takeIf { it.isNotBlank() }
+    val fromFile = runCatching { cookieFile?.takeIf { it.isFile }?.readText()?.trim()?.takeIf { it.isNotBlank() } }.getOrNull()
+    Innertube.cookie = fromEnv ?: fromFile
+}
+
+private fun saveCookie() {
+    val file = cookieFile ?: return
+    runCatching {
+        file.parentFile?.mkdirs()
+        val cookie = Innertube.cookie
+        if (cookie.isNullOrBlank()) file.delete() else file.writeText(cookie)
+    }
+}
+
 fun main() {
     val port = System.getenv("PORT")?.toIntOrNull() ?: 8787
+    val host = System.getenv("HOST")?.takeIf { it.isNotBlank() } ?: "127.0.0.1"
     val json = Json { ignoreUnknownKeys = true; explicitNulls = false; encodeDefaults = true }
+    loadCookie()
 
-    embeddedServer(CIO, port = port, host = "0.0.0.0") {
+    embeddedServer(CIO, port = port, host = host) {
+        install(Authentication) {
+            bearer("resolver") {
+                realm = "slapachord-resolver"
+                authenticate { cred ->
+                    val token = System.getenv("RESOLVER_TOKEN")?.takeIf { it.isNotBlank() }
+                    if (token == null || cred.token == token) UserIdPrincipal("resolver") else null
+                }
+            }
+        }
         install(ContentNegotiation) { json(json) }
         routing {
             get("/health") {
@@ -112,6 +144,7 @@ fun main() {
                 })
             }
 
+            authenticate("resolver") {
             get("/") {
                 val signedIn = !Innertube.cookie.isNullOrBlank()
                 call.respondText(
@@ -131,10 +164,12 @@ fun main() {
                 post {
                     val req = runCatching { call.receive<AuthRequest>() }.getOrDefault(AuthRequest())
                     Innertube.cookie = req.cookie?.takeIf { it.isNotBlank() }
+                    saveCookie()
                     call.respond(AuthStatus(signedIn = !Innertube.cookie.isNullOrBlank()))
                 }
                 delete {
                     Innertube.cookie = null
+                    saveCookie()
                     call.respond(AuthStatus(signedIn = false))
                 }
             }
@@ -286,6 +321,7 @@ fun main() {
                         )
                     }
                 )
+            }
             }
         }
     }.start(wait = true)
