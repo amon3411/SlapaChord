@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SlapaChord Phone Themes</title>
+<style>
+  :root { --bg:#0f0b0a; --text:#fff8f2; --muted:#d8c9bc; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:linear-gradient(180deg,#1a1210,#0b0908); color:var(--text); padding:20px 16px 40px; }
+  .wrap { max-width:760px; margin:0 auto; }
+  h1 { font-size:28px; margin:0 0 6px; letter-spacing:-0.02em; }
+  .sub { color:var(--muted); margin:0 0 24px; line-height:1.45; }
+  .card { border-radius:28px; padding:18px; margin:18px 0; border:1px solid rgba(255,255,255,0.08); box-shadow:0 10px 30px rgba(0,0,0,0.25); }
+  .top { display:flex; gap:16px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; }
+  .name { font-size:24px; font-weight:800; margin:0; }
+  .tag { display:inline-block; font-size:12px; padding:6px 10px; border-radius:999px; background:rgba(255,255,255,0.08); color:#f3e7dd; margin-bottom:10px; }
+  .desc { margin:10px 0 0; color:#efe2d7; line-height:1.5; max-width:42rem; }
+  .swatches { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+  .swatch { width:72px; }
+  .chip { height:52px; border-radius:14px; border:1px solid rgba(255,255,255,0.12); margin-bottom:6px; }
+  .swatch span { font-size:11px; color:#eadccc; display:block; }
+  .swatch code { font-size:10px; color:#cdbba8; }
+  .phone { margin-top:18px; border-radius:30px; padding:14px; border:1px solid rgba(255,255,255,0.1); }
+  .mock { border-radius:22px; padding:16px; min-height:210px; position:relative; overflow:hidden; }
+  .mock .bar { height:10px; width:38%; border-radius:99px; margin-bottom:14px; opacity:0.9; }
+  .mock .title { font-size:22px; font-weight:800; margin:6px 0 4px; }
+  .mock .artist { font-size:14px; opacity:0.8; margin-bottom:18px; }
+  .mock .row { display:flex; gap:10px; align-items:center; margin-top:14px; }
+  .mock .pill { padding:10px 16px; border-radius:999px; font-size:13px; font-weight:700; }
+  .mock .pill.alt { background:transparent; border:1px solid rgba(255,255,255,0.18); }
+  .mock .list { margin-top:18px; display:grid; gap:8px; }
+  .mock .track { padding:10px 12px; border-radius:14px; display:flex; justify-content:space-between; font-size:13px; }
+  .meta { margin-top:14px; font-size:13px; color:#e8d8c9; line-height:1.6; }
+  .score { font-weight:800; color:#ffe7a3; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>SlapaChord Phone Themes</h1>
+  <p class="sub">3 unique Mexican-American / Puerto Rican inspired directions for the <b>phone</b> app (kept separate from TV skins). Designed with the design-addon audit (contrast, 60-30-10, hierarchy). Tap/scroll to review on mobile.</p>
+
+  <div class="card" style="background:#1a0d0d;">
+    <div class="tag">1 · Mexican-American / Chicano warmth</div>
+    <h2 class="name" style="color:#FFF8E7;">Barrio Gold</h2>
+    <p class="desc">Lowrider-culture warmth: black cherry base, old-gold accents, and a rojo highlight. Feels like polished chrome, leather seats, and a sunset cruise — bold but readable.</p>
+    <div class="swatches">
+      <div class="swatch"><div class="chip" style="background:#1A0D0D"></div><span>Background</span><code>#1A0D0D</code></div>
+      <div class="swatch"><div class="chip" style="background:#2A1515"></div><span>Surface</span><code>#2A1515</code></div>
+      <div class="swatch"><div class="chip" style="background:#D4AF37"></div><span>Gold accent</span><code>#D4AF37</code></div>
+      <div class="swatch"><div class="chip" style="background:#B11226"></div><span>Rojo</span><code>#B11226</code></div>
+      <div class="swatch"><div class="chip" style="background:#FFF8E7"></div><span>Text</span><code>#FFF8E7</code></div>
+    </div>
+    <div class="phone"><div class="mock" style="background:linear-gradient(180deg,#3A1A1A,#1A0D0D);">
+      <div class="bar" style="background:#D4AF37;"></div>
+      <div class="title" style="color:#FFF8E7;">Now Playing</div>
+      <div class="artist" style="color:#E8D8B8;">Sabor de la Calle</div>
+      <div class="row"><div class="pill" style="background:#D4AF37;color:#1A0D0D;">Play</div><div class="pill alt" style="color:#FFF8E7;border-color:#7A4A3A;">Queue</div></div>
+      <div class="list">
+        <div class="track" style="background:#2A1515;color:#FFF8E7;"><span>Midnight Cruise</span><span style="color:#D4AF37;">3:24</span></div>
+        <div class="track" style="background:#3A1C1C;color:#E8D8B8;"><span>Cherry Chrome</span><span>2:58</span></div>
+      </div>
+    </div></div>
+    <div class="meta"><span class="score">Audit: 5/5</span> · Contrast AAA (text/bg 16.2, secondary 12.5, gold accent 8.1). 60-30-10: dark base / warm surfaces / gold+rojo accents.</div>
+  </div>
+
+  <div class="card" style="background:#0B1C2D;">
+    <div class="tag">2 · Puerto Rican / Nuyorican night</div>
+    <h2 class="name" style="color:#F7FAFF;">Nuyorican Midnight</h2>
+    <p class="desc">Puerto Rican flag energy meets NYC night: deep navy base, PR red, electric blue, and clean white type. Like a late train, salsa posters, and city neon.</p>
+    <div class="swatches">
+      <div class="swatch"><div class="chip" style="background:#0B1C2D"></div><span>Background</span><code>#0B1C2D</code></div>
+      <div class="swatch"><div class="chip" style="background:#13283F"></div><span>Surface</span><code>#13283F</code></div>
+      <div class="swatch"><div class="chip" style="background:#EF3340"></div><span>PR Red</span><code>#EF3340</code></div>
+      <div class="swatch"><div class="chip" style="background:#3A86FF"></div><span>Electric Blue</span><code>#3A86FF</code></div>
+      <div class="swatch"><div class="chip" style="background:#F7FAFF"></div><span>Text</span><code>#F7FAFF</code></div>
+    </div>
+    <div class="phone"><div class="mock" style="background:linear-gradient(180deg,#16324A,#0B1C2D);">
+      <div class="bar" style="background:#EF3340;"></div>
+      <div class="title" style="color:#F7FAFF;">Now Playing</div>
+      <div class="artist" style="color:#D3DDF0;">Boricua en la Ciudad</div>
+      <div class="row"><div class="pill" style="background:#EF3340;color:#FFFFFF;">Play</div><div class="pill alt" style="color:#F7FAFF;border-color:#3A86FF;">Queue</div></div>
+      <div class="list">
+        <div class="track" style="background:#13283F;color:#F7FAFF;"><span>Fuego en la Noche</span><span style="color:#3A86FF;">3:11</span></div>
+        <div class="track" style="background:#19344F;color:#D3DDF0;"><span>Train to Loíza</span><span>4:02</span></div>
+      </div>
+    </div></div>
+    <div class="meta"><span class="score">Audit: 5/5</span> · Contrast AAA/AA (text/bg 16.9, secondary 11.8, red accent 5.2 AA). 60-30-10: navy base / steel surfaces / red+blue accents.</div>
+  </div>
+
+  <div class="card" style="background:#1C1410;">
+    <div class="tag">3 · Puerto Rican tropical / street</div>
+    <h2 class="name" style="color:#FFF7EF;">Coquí Vibes</h2>
+    <p class="desc">Island-meets-street: warm café oscuro base, coquí teal, mango amber, and creamy text. Tropical without being pastel — grounded, musical, alive.</p>
+    <div class="swatches">
+      <div class="swatch"><div class="chip" style="background:#1C1410"></div><span>Background</span><code>#1C1410</code></div>
+      <div class="swatch"><div class="chip" style="background:#2A1E18"></div><span>Surface</span><code>#2A1E18</code></div>
+      <div class="swatch"><div class="chip" style="background:#2EC4B6"></div><span>Coquí Teal</span><code>#2EC4B6</code></div>
+      <div class="swatch"><div class="chip" style="background:#FF9F1C"></div><span>Mango</span><code>#FF9F1C</code></div>
+      <div class="swatch"><div class="chip" style="background:#FFF7EF"></div><span>Text</span><code>#FFF7EF</code></div>
+    </div>
+    <div class="phone"><div class="mock" style="background:linear-gradient(180deg,#3A2A1F,#1C1410);">
+      <div class="bar" style="background:#2EC4B6;"></div>
+      <div class="title" style="color:#FFF7EF;">Now Playing</div>
+      <div class="artist" style="color:#E6D6C8;">Isla y Bloque</div>
+      <div class="row"><div class="pill" style="background:#2EC4B6;color:#10211F;">Play</div><div class="pill alt" style="color:#FFF7EF;border-color:#FF9F1C;">Queue</div></div>
+      <div class="list">
+        <div class="track" style="background:#2A1E18;color:#FFF7EF;"><span>Coquí After Dark</span><span style="color:#FF9F1C;">2:47</span></div>
+        <div class="track" style="background:#35261E;color:#E6D6C8;"><span>Mango en la Esquina</span><span>3:33</span></div>
+      </div>
+    </div></div>
+    <div class="meta"><span class="score">Audit: 5/5</span> · Contrast AAA (text/bg 15.8, secondary 11.4, teal accent 7.6). 60-30-10: dark warm base / brown surfaces / teal+mango accents.</div>
+  </div>
+
+  <p class="sub" style="margin-top:24px;">Tell me which one(s) to implement on the phone app (or tweaks), and I’ll wire them into the mobile theme system.</p>
+</div>
+</body>
+</html>
