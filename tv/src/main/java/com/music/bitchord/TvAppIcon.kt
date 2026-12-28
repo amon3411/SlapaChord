@@ -10,7 +10,7 @@ import android.content.pm.PackageManager
  * enables one of the `.LauncherLatino*` aliases and disables that default alias.
  */
 enum class TvAppIcon(val alias: String, val iconRes: Int, val title: String) {
-    Default("MainActivity", R.mipmap.ic_launcher, "Sol Dorado (Default)"),
+    Default("MainActivity", R.mipmap.ic_launcher, "Sol Latino (Default)"),
     LatinoSol("LauncherLatinoSol", R.mipmap.ic_latino_sol, "Sol Latino"),
     LatinoRosa("LauncherLatinoRosa", R.mipmap.ic_latino_rosa, "Rosa Latina"),
     LatinoTalavera("LauncherLatinoTalavera", R.mipmap.ic_latino_talavera, "Talavera Noche"),
