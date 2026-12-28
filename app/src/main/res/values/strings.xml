@@ -364,6 +364,11 @@
     <string name="show_listen_together_button_subtitle">Off, the player shows only the audio output button between lyrics and the queue</string>
     <string name="app_icon">App icon</string>
     <string name="app_icon_default">Default</string>
+    <string name="app_icon_latino_sol" translatable="false">Sol Latino</string>
+    <string name="app_icon_latino_rosa" translatable="false">Rosa Latina</string>
+    <string name="app_icon_latino_talavera" translatable="false">Talavera Noche</string>
+    <string name="app_icon_latino_cafe" translatable="false">Café con Leche</string>
+    <string name="app_icon_latino_fuego" translatable="false">Fuego Tropical</string>
     <string name="app_icon_monochrome" translatable="false">Monochrome</string>
     <string name="app_icon_liquid_glass" translatable="false">Liquid Glass</string>
     <string name="app_icon_liquid_glass_dark" translatable="false">Liquid Glass Dark</string>

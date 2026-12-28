@@ -37,7 +37,12 @@ enum class AppIcon(val alias: String, val iconRes: Int, val labelRes: Int, val p
     SamsungNeonViolet("LauncherSamsungNeonViolet", R.mipmap.ic_samsung_neon_violet, R.string.app_icon_samsung_neon_violet, R.mipmap.ic_samsung_neon_violet_foreground),
     PixelNeonSilver("LauncherPixelNeonSilver", R.mipmap.ic_pixel_neon_silver, R.string.app_icon_pixel_neon_silver, R.mipmap.ic_pixel_neon_silver_foreground),
     PixelNeonCyan("LauncherPixelNeonCyan", R.mipmap.ic_pixel_neon_cyan, R.string.app_icon_pixel_neon_cyan, R.mipmap.ic_pixel_neon_cyan_foreground),
-    PixelNeonViolet("LauncherPixelNeonViolet", R.mipmap.ic_pixel_neon_violet, R.string.app_icon_pixel_neon_violet, R.mipmap.ic_pixel_neon_violet_foreground);
+    PixelNeonViolet("LauncherPixelNeonViolet", R.mipmap.ic_pixel_neon_violet, R.string.app_icon_pixel_neon_violet, R.mipmap.ic_pixel_neon_violet_foreground),
+    LatinoSol("LauncherLatinoSol", R.mipmap.ic_latino_sol, R.string.app_icon_latino_sol),
+    LatinoRosa("LauncherLatinoRosa", R.mipmap.ic_latino_rosa, R.string.app_icon_latino_rosa),
+    LatinoTalavera("LauncherLatinoTalavera", R.mipmap.ic_latino_talavera, R.string.app_icon_latino_talavera),
+    LatinoCafe("LauncherLatinoCafe", R.mipmap.ic_latino_cafe, R.string.app_icon_latino_cafe),
+    LatinoFuego("LauncherLatinoFuego", R.mipmap.ic_latino_fuego, R.string.app_icon_latino_fuego);
 
     private fun component(context: Context) =
         ComponentName(context.packageName, "com.music.bitchord.$alias")

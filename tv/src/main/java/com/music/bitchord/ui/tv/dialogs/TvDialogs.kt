@@ -17,6 +17,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -70,6 +71,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -83,6 +87,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.music.bitchord.BuildConfig
+import com.music.bitchord.TvAppIcon
 import com.music.bitchord.auth.GoogleAccountSession
 import com.music.bitchord.auth.WebSessionMode
 import com.music.bitchord.auth.YouTubeProfile
@@ -1227,6 +1232,73 @@ fun TvAboutDialog(onDismiss: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(18.dp))
         TvDialogButton(text = "OK", onClick = onDismiss, initialFocus = true)
+    }
+}
+
+@Composable
+fun TvIconDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val current by remember { mutableStateOf(TvAppIcon.current(context)) }
+    TvDialog(
+        title = "App Icon",
+        message = "Choose a lossless vector icon for the TV launcher.",
+        width = 620.dp,
+        onDismissRequest = onDismiss,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 580.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                TvAppIcon.entries.forEach { option ->
+                    val selected = option == current
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Image(
+                            painter = painterResource(option.iconRes),
+                            contentDescription = option.title,
+                            modifier = Modifier
+                                .size(72.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .then(
+                                    if (selected) Modifier.border(
+                                        BorderStroke(3.dp, TvGlass.TextPrimary),
+                                        RoundedCornerShape(16.dp),
+                                    ) else Modifier,
+                                ),
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = option.title,
+                            style = TvType.Caption,
+                            color = if (selected) TvGlass.TextPrimary else TvGlass.TextSecondary,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+            TvAppIcon.entries.forEach { option ->
+                val selected = option == current
+                TvListRow(
+                    title = option.title,
+                    trailingIcon = if (selected) Icons.Rounded.Check else null,
+                    onClick = {
+                        TvAppIcon.apply(context, option)
+                        onDismiss()
+                    },
+                )
+            }
+        }
     }
 }
 

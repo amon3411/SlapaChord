@@ -820,6 +820,76 @@
         <meta-data
             android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
             android:value="com.music.bitchord.playback.cast.CastOptionsProvider" />
+        <activity-alias
+            android:name=".LauncherLatinoSol"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_latino_sol"
+            android:roundIcon="@mipmap/ic_latino_sol"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherLatinoRosa"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_latino_rosa"
+            android:roundIcon="@mipmap/ic_latino_rosa"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherLatinoTalavera"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_latino_talavera"
+            android:roundIcon="@mipmap/ic_latino_talavera"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherLatinoCafe"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_latino_cafe"
+            android:roundIcon="@mipmap/ic_latino_cafe"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherLatinoFuego"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_latino_fuego"
+            android:roundIcon="@mipmap/ic_latino_fuego"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
     </application>
 
 </manifest>

@@ -43,6 +43,7 @@ import com.music.bitchord.ui.tv.dialogs.TvLyricsSourcesDialog
 import com.music.bitchord.ui.tv.dialogs.TvRefreshRateDialog
 import com.music.bitchord.ui.tv.dialogs.TvScrobbleDialog
 import com.music.bitchord.data.settings.TvPlayerStyle
+import com.music.bitchord.ui.tv.dialogs.TvIconDialog
 import com.music.bitchord.ui.tv.dialogs.TvThemeDialog
 import com.music.bitchord.ui.tv.dialogs.TvUpdateDialog
 import com.music.bitchord.ui.tv.display.TvRefreshRateController
@@ -52,7 +53,7 @@ import com.music.bitchord.ui.tv.theme.TvType
 import kotlinx.coroutines.launch
 
 // Discord Rich Presence is hidden on TV for now; TvDiscordDialog is kept for when it returns.
-private enum class SettingsSheet { Theme, RefreshRate, Equalizer, Scrobbling, LyricsSources, Update, About }
+private enum class SettingsSheet { Theme, Icon, RefreshRate, Equalizer, Scrobbling, LyricsSources, Update, About }
 
 private const val DefaultBlurb = "Playback, sound and display preferences for BitChord on this TV."
 
@@ -280,6 +281,15 @@ fun TvSettingsScreen(
 
             item { TvListHeader("Themes") }
             item {
+                val currentIcon = com.music.bitchord.TvAppIcon.current(androidx.compose.ui.platform.LocalContext.current)
+                TvListRow(
+                    title = "App Icon",
+                    value = currentIcon.title,
+                    onFocused = { blurb = "Choose a lossless vector icon for the TV launcher." },
+                    onClick = { sheet = SettingsSheet.Icon },
+                )
+            }
+            item {
                 TvListRow(
                     title = "Theme",
                     value = com.music.bitchord.ui.tv.theme.SlapaThemes.titleFor(themeId),
@@ -430,6 +440,7 @@ fun TvSettingsScreen(
 
     when (sheet) {
         SettingsSheet.Theme -> TvThemeDialog(onDismiss = { sheet = null })
+        SettingsSheet.Icon -> TvIconDialog(onDismiss = { sheet = null })
         SettingsSheet.RefreshRate -> TvRefreshRateDialog(onDismiss = { sheet = null })
         SettingsSheet.Equalizer -> TvEqualizerDialog(onDismiss = { sheet = null })
         SettingsSheet.Scrobbling -> TvScrobbleDialog(onDismiss = { sheet = null })
