@@ -33,7 +33,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
@@ -1288,7 +1290,13 @@ fun TvThemeDialog(onDismiss: () -> Unit) {
     LaunchedEffect(Unit) { SlapaThemes.reload(context) }
 
     TvDialog(title = "Appearance", onDismissRequest = onDismiss) {
-        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 540.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
             SlapaThemes.allOptions().forEach { (id, title, description) ->
                 val selected = id == currentId
                 TvListRow(
