@@ -526,6 +526,11 @@ object AppUpdateChecker {
             _download.value = DownloadState.Failed("Downloaded APK is not ${context.packageName}")
             return
         }
+        if (!hasMatchingSignature(context, file)) {
+            file.delete()
+            _download.value = DownloadState.Failed("Downloaded APK signature does not match this app")
+            return
+        }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         context.startActivity(
             Intent(Intent.ACTION_INSTALL_PACKAGE)
@@ -542,6 +547,29 @@ object AppUpdateChecker {
     /** Whether a downloaded APK's package is the one installed; an unreadable archive is not. */
     internal fun isExpectedPackage(archivePackage: String?, ownPackage: String): Boolean =
         archivePackage != null && archivePackage == ownPackage
+
+    /** Verifies the downloaded APK is signed with the same cert as the installed app. */
+    private fun hasMatchingSignature(context: Context, file: File): Boolean = runCatching {
+        val pm = context.packageManager
+        val pkg = context.packageName
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val installed = pm.getPackageInfo(pkg, android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES)
+            val archive = pm.getPackageArchiveInfo(file.absolutePath, android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES)
+            val inst = installed.signingInfo?.apkContentsSigners?.map { it.toByteArray().contentHashCode() }?.toSet().orEmpty()
+            val arch = archive?.signingInfo?.apkContentsSigners?.map { it.toByteArray().contentHashCode() }?.toSet().orEmpty()
+            inst.isNotEmpty() && inst == arch
+        } else {
+            @Suppress("DEPRECATION")
+            val installed = pm.getPackageInfo(pkg, android.content.pm.PackageManager.GET_SIGNATURES)
+            @Suppress("DEPRECATION")
+            val archive = pm.getPackageArchiveInfo(file.absolutePath, android.content.pm.PackageManager.GET_SIGNATURES)
+            @Suppress("DEPRECATION")
+            val inst = installed.signatures?.map { it.toByteArray().contentHashCode() }?.toSet().orEmpty()
+            @Suppress("DEPRECATION")
+            val arch = archive?.signatures?.map { it.toByteArray().contentHashCode() }?.toSet().orEmpty()
+            inst.isNotEmpty() && inst == arch
+        }
+    }.getOrDefault(false)
 
     /** A version split into its numeric dotted parts and whether it carries a "-suffix" (e.g. "-beta2"). */
     private data class ParsedVersion(val parts: List<Int>, val isPreRelease: Boolean)

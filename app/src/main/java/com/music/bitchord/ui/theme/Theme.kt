@@ -92,10 +92,10 @@ private val CoquiVibesColors = darkColorScheme(
 )
 
 private fun phoneScheme(skin: PhoneSkin, darkTheme: Boolean) = when {
-    !darkTheme -> LightColors
     skin == PhoneSkin.BARRIO_GOLD -> BarrioGoldColors
     skin == PhoneSkin.NUYORICAN_MIDNIGHT -> NuyoricanMidnightColors
     skin == PhoneSkin.COQUI_VIBES -> CoquiVibesColors
+    !darkTheme -> LightColors
     else -> DarkColors
 }
 
