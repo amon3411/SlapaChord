@@ -1322,6 +1322,37 @@ fun SettingsScreen(
                     },
                 )
             }
+            val autoUpdateEnabled by AppSettings.autoUpdateEnabled.collectAsStateWithLifecycle()
+            val autoUpdateOnMetered by AppSettings.autoUpdateOnMetered.collectAsStateWithLifecycle()
+            row("Auto update", "updates", "install", "download") {
+                SettingsRow(
+                    icon = SfIcons.Download,
+                    title = "Auto update",
+                    subtitle = "Check, download, and install updates on app launch.",
+                    trailing = {
+                        IosSwitch(
+                            checked = autoUpdateEnabled,
+                            onCheckedChange = AppSettings::setAutoUpdateEnabled,
+                        )
+                    },
+                    onClick = { AppSettings.setAutoUpdateEnabled(!autoUpdateEnabled) },
+                )
+            }
+            row("Auto update on mobile data", "metered", "wifi") {
+                SettingsRow(
+                    icon = SfIcons.Wifi,
+                    title = "Allow updates on mobile data",
+                    subtitle = "Download updates on metered networks too.",
+                    trailing = {
+                        IosSwitch(
+                            checked = autoUpdateOnMetered,
+                            onCheckedChange = AppSettings::setAutoUpdateOnMetered,
+                            enabled = autoUpdateEnabled,
+                        )
+                    },
+                    onClick = { if (autoUpdateEnabled) AppSettings.setAutoUpdateOnMetered(!autoUpdateOnMetered) },
+                )
+            }
             val fontTitle = stringResource(R.string.font)
             row(fontTitle, "typeface", "sf pro", "legacy") {
                 SettingsRow(

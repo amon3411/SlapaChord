@@ -536,6 +536,11 @@ object AppSettings {
     /** Put the playing track's codec, bitrate and sample rate on the player. */
     val showNerdStats = MutableStateFlow(false)
 
+    /** Auto-download and install app updates on boot (when available). */
+    val autoUpdateEnabled = MutableStateFlow(true)
+    /** Allow auto-update downloads on metered/mobile networks. */
+    val autoUpdateOnMetered = MutableStateFlow(false)
+
     /**
      * The "Best Part" button on the player's artwork, which skips to the part of
      * the song listeners replay most. On unless turned off.
@@ -1327,6 +1332,8 @@ object AppSettings {
         shuffleEnabled.value = prefs.getBoolean(KEY_SHUFFLE_ENABLED, false)
         repeatMode.value = prefs.getInt(KEY_REPEAT_MODE, Player.REPEAT_MODE_OFF)
         showNerdStats.value = prefs.getBoolean(KEY_NERD_STATS, false)
+        autoUpdateEnabled.value = prefs.getBoolean(KEY_AUTO_UPDATE_ENABLED, true)
+        autoUpdateOnMetered.value = prefs.getBoolean(KEY_AUTO_UPDATE_ON_METERED, false)
         showBestPart.value = prefs.getBoolean(KEY_BEST_PART, true)
         showListenTogetherButton.value = prefs.getBoolean(KEY_LISTEN_TOGETHER_BUTTON, false)
         keepScreenOn.value = prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)
@@ -1817,6 +1824,16 @@ object AppSettings {
     fun setShowNerdStats(value: Boolean) {
         showNerdStats.value = value
         prefs.edit().putBoolean(KEY_NERD_STATS, value).apply()
+    }
+
+    fun setAutoUpdateEnabled(value: Boolean) {
+        autoUpdateEnabled.value = value
+        prefs.edit().putBoolean(KEY_AUTO_UPDATE_ENABLED, value).apply()
+    }
+
+    fun setAutoUpdateOnMetered(value: Boolean) {
+        autoUpdateOnMetered.value = value
+        prefs.edit().putBoolean(KEY_AUTO_UPDATE_ON_METERED, value).apply()
     }
 
     fun setShowBestPart(value: Boolean) {
@@ -2902,6 +2919,8 @@ object AppSettings {
     private const val KEY_SHUFFLE_ENABLED = "shuffle_enabled"
     private const val KEY_REPEAT_MODE = "repeat_mode"
     private const val KEY_NERD_STATS = "show_nerd_stats"
+    private const val KEY_AUTO_UPDATE_ENABLED = "auto_update_enabled"
+    private const val KEY_AUTO_UPDATE_ON_METERED = "auto_update_on_metered"
     private const val KEY_BEST_PART = "show_best_part"
     private const val KEY_LISTEN_TOGETHER_BUTTON = "show_listen_together_button"
     private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"

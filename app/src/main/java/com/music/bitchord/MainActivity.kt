@@ -970,17 +970,46 @@ private fun BitChordApp(
     LaunchedEffect(updateNotice) {
         if (updateNotice != null && !updateDialogShown) {
             updateDialogShown = true
-            // Auto-download on boot when an update is available.
-            AppUpdateChecker.startDownload(context)
+            if (AppUpdateChecker.canAutoDownload(context)) {
+                android.widget.Toast.makeText(context, "Downloading SlapaChord ${updateNotice.version}…", android.widget.Toast.LENGTH_SHORT).show()
+                AppUpdateChecker.startDownload(context)
+            }
         }
     }
     val updateDownloadState by AppUpdateChecker.download.collectAsStateWithLifecycle()
     LaunchedEffect(updateDownloadState, updateNotice) {
         val ready = updateDownloadState as? AppUpdateChecker.DownloadState.Ready
-        if (ready != null && updateNotice != null) {
-            // Auto-handoff to system installer once per ready download.
-            AppUpdateChecker.installApk(context, ready.file)
+        if (ready != null && updateNotice != null && com.music.bitchord.data.settings.AppSettings.autoUpdateEnabled.value) {
+            val canInstall = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()
+            if (canInstall && !AppUpdateChecker.wasInstallAttempted(updateNotice.version)) {
+                AppUpdateChecker.markInstallAttempted(updateNotice.version)
+                android.widget.Toast.makeText(context, "Installing SlapaChord ${updateNotice.version}…", android.widget.Toast.LENGTH_SHORT).show()
+                AppUpdateChecker.installApk(context, ready.file)
+            } else if (!canInstall) {
+                // Open permission settings once; resume observer will retry after grant.
+                AppUpdateChecker.installApk(context, ready.file)
+            }
         }
+        val failed = updateDownloadState as? AppUpdateChecker.DownloadState.Failed
+        if (failed != null && updateNotice != null) {
+            android.widget.Toast.makeText(context, "Update failed: ${failed.message}", android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, updateNotice, updateDownloadState) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                val ready = AppUpdateChecker.download.value as? AppUpdateChecker.DownloadState.Ready
+                val info = updateNotice
+                val canInstall = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()
+                if (ready != null && info != null && com.music.bitchord.data.settings.AppSettings.autoUpdateEnabled.value && canInstall && !AppUpdateChecker.wasInstallAttempted(info.version)) {
+                    AppUpdateChecker.markInstallAttempted(info.version)
+                    AppUpdateChecker.installApk(context, ready.file)
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     val query by viewModel.query.collectAsStateWithLifecycle()
     val results by viewModel.results.collectAsStateWithLifecycle()

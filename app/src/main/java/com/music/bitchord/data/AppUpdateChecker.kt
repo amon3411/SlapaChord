@@ -108,6 +108,30 @@ object AppUpdateChecker {
     @Volatile
     private var downloadCancelled = false
 
+    /** Prevents repeated auto-install intents for the same version in one session. */
+    @Volatile
+    private var installAttemptedVersion: String? = null
+
+    fun canAutoDownload(context: Context): Boolean {
+        if (!com.music.bitchord.data.settings.AppSettings.autoUpdateEnabled.value) return false
+        if (com.music.bitchord.data.settings.AppSettings.autoUpdateOnMetered.value) return true
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager ?: return true
+        val network = cm.activeNetwork ?: return false
+        val caps = cm.getNetworkCapabilities(network) ?: return false
+        val metered = !caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+        return !metered
+    }
+
+    fun canAutoInstallNow(context: Context, version: String): Boolean {
+        if (!com.music.bitchord.data.settings.AppSettings.autoUpdateEnabled.value) return false
+        if (installAttemptedVersion == version) return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !context.packageManager.canRequestPackageInstalls()) return false
+        return true
+    }
+
+    fun markInstallAttempted(version: String) { installAttemptedVersion = version }
+    fun wasInstallAttempted(version: String) = installAttemptedVersion == version
+
     /** The release this app would update to, and the version it would get from it. */
     internal data class Candidate(
         val release: JsonObject,

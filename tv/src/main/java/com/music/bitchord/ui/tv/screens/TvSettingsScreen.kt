@@ -94,6 +94,8 @@ fun TvSettingsScreen(
     var blurb by remember { mutableStateOf(DefaultBlurb) }
     var sheet by remember { mutableStateOf<SettingsSheet?>(null) }
     val update by AppUpdateChecker.available.collectAsState()
+    val autoUpdateEnabled by AppSettings.autoUpdateEnabled.collectAsState()
+    val autoUpdateOnMetered by AppSettings.autoUpdateOnMetered.collectAsState()
 
     Row(
         modifier = modifier
@@ -340,12 +342,28 @@ fun TvSettingsScreen(
             }
 
             item { TvListHeader("General") }
+            item {
+                TvListRow(
+                    title = "Auto update",
+                    value = onOff(autoUpdateEnabled),
+                    onFocused = { blurb = "Check, download, and install updates when the app starts." },
+                    onClick = { AppSettings.setAutoUpdateEnabled(!autoUpdateEnabled) },
+                )
+            }
+            item {
+                TvListRow(
+                    title = "Allow updates on mobile data",
+                    value = onOff(autoUpdateOnMetered),
+                    onFocused = { blurb = "Download updates on metered networks too." },
+                    onClick = { if (autoUpdateEnabled) AppSettings.setAutoUpdateOnMetered(!autoUpdateOnMetered) },
+                )
+            }
             if (update != null) {
                 item {
                     TvListRow(
                         title = "Software Update",
                         value = "${update?.version.orEmpty()} Available",
-                        onFocused = { blurb = "Download and install the new version of BitChord for TV." },
+                        onFocused = { blurb = "Download and install the new version of SlapaChord for TV." },
                         onClick = { sheet = SettingsSheet.Update },
                     )
                 }

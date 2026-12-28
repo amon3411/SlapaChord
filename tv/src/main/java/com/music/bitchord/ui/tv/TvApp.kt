@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -175,15 +176,45 @@ fun TvApp(
     var updateDismissed by remember { mutableStateOf(false) }
     val updateDownloadState by com.music.bitchord.data.AppUpdateChecker.download.collectAsState()
     LaunchedEffect(update, isRunningSetup) {
-        if (update != null && !isRunningSetup) {
+        val info = update
+        if (info != null && !isRunningSetup && com.music.bitchord.data.AppUpdateChecker.canAutoDownload(context)) {
+            android.widget.Toast.makeText(context, "Downloading SlapaChord ${info.version}…", android.widget.Toast.LENGTH_SHORT).show()
             com.music.bitchord.data.AppUpdateChecker.startDownload(context)
         }
     }
     LaunchedEffect(updateDownloadState, update) {
         val ready = updateDownloadState as? com.music.bitchord.data.AppUpdateChecker.DownloadState.Ready
-        if (ready != null && update != null) {
-            com.music.bitchord.data.AppUpdateChecker.installApk(context, ready.file)
+        val info = update
+        if (ready != null && info != null && com.music.bitchord.data.settings.AppSettings.autoUpdateEnabled.value) {
+            val canInstall = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()
+            if (canInstall && !com.music.bitchord.data.AppUpdateChecker.wasInstallAttempted(info.version)) {
+                com.music.bitchord.data.AppUpdateChecker.markInstallAttempted(info.version)
+                android.widget.Toast.makeText(context, "Installing SlapaChord ${info.version}…", android.widget.Toast.LENGTH_SHORT).show()
+                com.music.bitchord.data.AppUpdateChecker.installApk(context, ready.file)
+            } else if (!canInstall) {
+                com.music.bitchord.data.AppUpdateChecker.installApk(context, ready.file)
+            }
         }
+        val failed = updateDownloadState as? com.music.bitchord.data.AppUpdateChecker.DownloadState.Failed
+        if (failed != null && info != null) {
+            android.widget.Toast.makeText(context, "Update failed: ${failed.message}", android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner, update, updateDownloadState) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                val ready = com.music.bitchord.data.AppUpdateChecker.download.value as? com.music.bitchord.data.AppUpdateChecker.DownloadState.Ready
+                val info = update
+                val canInstall = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()
+                if (ready != null && info != null && com.music.bitchord.data.settings.AppSettings.autoUpdateEnabled.value && canInstall && !com.music.bitchord.data.AppUpdateChecker.wasInstallAttempted(info.version)) {
+                    com.music.bitchord.data.AppUpdateChecker.markInstallAttempted(info.version)
+                    com.music.bitchord.data.AppUpdateChecker.installApk(context, ready.file)
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     val spatialAudio by TvSettings.spatialAudioEnabled.collectAsState()
