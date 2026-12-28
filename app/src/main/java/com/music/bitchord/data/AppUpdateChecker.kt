@@ -139,7 +139,12 @@ object AppUpdateChecker {
         val asset: UpdateAsset?,
     )
 
+    enum class CheckState { IDLE, CHECKING, UP_TO_DATE, AVAILABLE, FAILED }
+    private val _checkState = MutableStateFlow(CheckState.IDLE)
+    val checkState = _checkState.asStateFlow()
+
     suspend fun check() = withContext(Dispatchers.IO) {
+        _checkState.value = CheckState.CHECKING
         runCatching {
             val prefix = BuildConfig.UPDATE_APK_PREFIX
             val abis = Build.SUPPORTED_ABIS.toList()
@@ -157,7 +162,13 @@ object AppUpdateChecker {
                     apkSize = asset?.size,
                     notes = release["body"]?.jsonPrimitive?.contentOrNull,
                 )
+                _checkState.value = CheckState.AVAILABLE
+            } else {
+                _checkState.value = CheckState.UP_TO_DATE
             }
+        }
+        if (_checkState.value == CheckState.CHECKING) {
+            _checkState.value = CheckState.FAILED
         }
     }
 

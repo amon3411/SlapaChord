@@ -541,6 +541,9 @@ object AppSettings {
     /** Allow auto-update downloads on metered/mobile networks. */
     val autoUpdateOnMetered = MutableStateFlow(false)
 
+    /** True only during the first launch after an update from an older version. */
+    val versionUpdatedThisLaunch = MutableStateFlow(false)
+
     /**
      * The "Best Part" button on the player's artwork, which skips to the part of
      * the song listeners replay most. On unless turned off.
@@ -1512,7 +1515,9 @@ object AppSettings {
         if (last != currentVersionCode) {
             prefs.edit().putInt(KEY_LAST_VERSION_CODE, currentVersionCode).apply()
         }
-        return currentVersionCode > last
+        val updated = currentVersionCode > last
+        if (updated) versionUpdatedThisLaunch.value = true
+        return updated
     }
 
     /**

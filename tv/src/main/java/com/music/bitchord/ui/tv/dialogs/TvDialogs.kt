@@ -1210,7 +1210,7 @@ fun TvScrobbleDialog(onDismiss: () -> Unit) {
 
 @Composable
 fun TvAboutDialog(onDismiss: () -> Unit) {
-    TvDialog(title = "BitChord", message = "Version ${BuildConfig.VERSION_NAME}", onDismissRequest = onDismiss) {
+    TvDialog(title = "SlapaChord", message = "Version ${BuildConfig.VERSION_NAME}", onDismissRequest = onDismiss) {
         TvAppMark(size = 77.dp, modifier = Modifier.padding(bottom = 21.dp))
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             TvListRow(title = "Kushagra Singh", value = "Creator", enabled = false, onClick = {})
@@ -1225,6 +1225,26 @@ fun TvAboutDialog(onDismiss: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(18.dp))
         TvDialogButton(text = "OK", onClick = onDismiss, initialFocus = true)
+    }
+}
+
+@Composable
+fun TvWhatsNewDialog(onDismiss: () -> Unit) {
+    TvDialog(
+        title = "What's new",
+        message = "SlapaChord ${BuildConfig.VERSION_NAME}",
+        onDismissRequest = onDismiss,
+    ) {
+        Text(
+            text = "• Manually check for updates from Settings.\n" +
+                "• Control automatic updates and metered downloads.\n" +
+                "• Clearer downloading, ready, and failed states.",
+            style = TvType.Callout,
+            color = TvGlass.TextSecondary,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.height(18.dp))
+        TvDialogButton(text = "Got it", onClick = onDismiss, initialFocus = true)
     }
 }
 

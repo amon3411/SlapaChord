@@ -73,6 +73,7 @@ import com.music.bitchord.ui.tv.components.tvClick
 import com.music.bitchord.ui.tv.components.tvLift
 import com.music.bitchord.ui.tv.dialogs.TvAccountDialog
 import com.music.bitchord.ui.tv.dialogs.TvUpdateDialog
+import com.music.bitchord.ui.tv.dialogs.TvWhatsNewDialog
 import com.music.bitchord.ui.tv.player.TvNowPlayingScreen
 import com.music.bitchord.ui.tv.screens.TvDetailScreen
 import com.music.bitchord.ui.tv.screens.TvExploreScreen
@@ -174,6 +175,8 @@ fun TvApp(
     // "Software Update" row reopens it after it is dismissed.
     val update by viewModel.updateAvailable.collectAsState()
     var updateDismissed by remember { mutableStateOf(false) }
+    val versionUpdated by com.music.bitchord.data.settings.AppSettings.versionUpdatedThisLaunch.collectAsState()
+    var whatsNewDismissed by remember { mutableStateOf(false) }
     val updateDownloadState by com.music.bitchord.data.AppUpdateChecker.download.collectAsState()
     LaunchedEffect(update, isRunningSetup) {
         val info = update
@@ -295,6 +298,10 @@ fun TvApp(
         val pendingUpdate = update
         if (pendingUpdate != null && !updateDismissed && !isRunningSetup && !showAccountDialog) {
             TvUpdateDialog(update = pendingUpdate, onDismiss = { updateDismissed = true })
+        }
+
+        if (versionUpdated && !whatsNewDismissed && pendingUpdate == null && !isRunningSetup && !showAccountDialog) {
+            TvWhatsNewDialog(onDismiss = { whatsNewDismissed = true })
         }
     }
 }

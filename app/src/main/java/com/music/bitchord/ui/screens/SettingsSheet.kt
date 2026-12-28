@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.BuildConfig
 import com.music.bitchord.ui.icons.BitChordIcons
 import com.music.bitchord.ui.icons.SfIcons
 import com.music.bitchord.wear.WatchInstaller
@@ -1311,10 +1312,50 @@ fun SettingsScreen(
             }
             val skinTitle = "Skin"
             row(skinTitle, "theme skin", "barrio gold", "nuyorican", "coqui", "puerto rican", "mexican") {
+                val skinPreviewColors = when (phoneSkin) {
+                    PhoneSkin.BARRIO_GOLD -> listOf(
+                        Color(0xFF1A0D0D),
+                        Color(0xFFD4AF37),
+                        Color(0xFFB11226),
+                    )
+                    PhoneSkin.NUYORICAN_MIDNIGHT -> listOf(
+                        Color(0xFF0B1C2D),
+                        Color(0xFFEF3340),
+                        Color(0xFF3A86FF),
+                    )
+                    PhoneSkin.COQUI_VIBES -> listOf(
+                        Color(0xFF1C1410),
+                        Color(0xFF2EC4B6),
+                        Color(0xFFFF9F1C),
+                    )
+                    PhoneSkin.DEFAULT -> listOf(
+                        Color(0xFF000000),
+                        Color(0xFFFFFFFF),
+                        Color(0xFFFA2D48),
+                    )
+                }
                 SettingsRow(
                     icon = SfIcons.Appearance,
                     title = skinTitle,
-                    subtitle = phoneSkin.description,
+                    subtitleContent = {
+                        Column {
+                            Text(
+                                text = phoneSkin.description,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                skinPreviewColors.forEach { color ->
+                                    Box(
+                                        modifier = Modifier
+                                            .size(14.dp)
+                                            .background(color, CircleShape),
+                                    )
+                                }
+                            }
+                        }
+                    },
                     value = phoneSkin.label,
                     onClick = {
                         val next = PhoneSkin.entries.toTypedArray()
@@ -1324,6 +1365,46 @@ fun SettingsScreen(
             }
             val autoUpdateEnabled by AppSettings.autoUpdateEnabled.collectAsStateWithLifecycle()
             val autoUpdateOnMetered by AppSettings.autoUpdateOnMetered.collectAsStateWithLifecycle()
+            val updateAvailable by com.music.bitchord.data.AppUpdateChecker.available.collectAsStateWithLifecycle()
+            val checkState by com.music.bitchord.data.AppUpdateChecker.checkState.collectAsStateWithLifecycle()
+            val updateDownloadState by com.music.bitchord.data.AppUpdateChecker.download.collectAsStateWithLifecycle()
+            val scope = androidx.compose.runtime.rememberCoroutineScope()
+            val availableUpdate = updateAvailable
+            val downloadingUpdate = updateDownloadState as? com.music.bitchord.data.AppUpdateChecker.DownloadState.Downloading
+            val readyUpdate = updateDownloadState as? com.music.bitchord.data.AppUpdateChecker.DownloadState.Ready
+            val failedDownload = updateDownloadState as? com.music.bitchord.data.AppUpdateChecker.DownloadState.Failed
+
+            row("Check for updates", "update", "version") {
+                SettingsRow(
+                    icon = SfIcons.Download,
+                    title = "Check for updates",
+                    subtitle = when {
+                        downloadingUpdate != null -> "Downloading SlapaChord ${availableUpdate?.version.orEmpty()}… ${(downloadingUpdate.fraction * 100).toInt()}%"
+                        readyUpdate != null -> "Update downloaded and ready to install"
+                        failedDownload != null -> "Download failed. Tap to retry."
+                        availableUpdate != null -> "New version ${availableUpdate.version} available"
+                        checkState == com.music.bitchord.data.AppUpdateChecker.CheckState.CHECKING -> "Checking GitHub releases..."
+                        checkState == com.music.bitchord.data.AppUpdateChecker.CheckState.UP_TO_DATE -> "SlapaChord is up to date (${BuildConfig.VERSION_NAME})"
+                        checkState == com.music.bitchord.data.AppUpdateChecker.CheckState.FAILED -> "Couldn't check for updates. Tap to retry."
+                        else -> "Tap to check for updates (Current: ${BuildConfig.VERSION_NAME})"
+                    },
+                    value = when {
+                        downloadingUpdate != null -> "${(downloadingUpdate.fraction * 100).toInt()}%"
+                        readyUpdate != null -> "Install"
+                        failedDownload != null -> "Retry"
+                        availableUpdate != null -> "Update"
+                        else -> "Check"
+                    },
+                    onClick = {
+                        when {
+                            readyUpdate != null -> com.music.bitchord.data.AppUpdateChecker.installApk(context, readyUpdate.file)
+                            downloadingUpdate != null -> Unit
+                            availableUpdate != null -> com.music.bitchord.data.AppUpdateChecker.startDownload(context)
+                            else -> scope.launch { com.music.bitchord.data.AppUpdateChecker.check() }
+                        }
+                    },
+                )
+            }
             row("Auto update", "updates", "install", "download") {
                 SettingsRow(
                     icon = SfIcons.Download,

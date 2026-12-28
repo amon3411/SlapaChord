@@ -21,6 +21,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +49,7 @@ import com.music.bitchord.ui.tv.display.TvRefreshRateController
 import com.music.bitchord.ui.tv.theme.TvDimensions
 import com.music.bitchord.ui.tv.theme.TvGlass
 import com.music.bitchord.ui.tv.theme.TvType
+import kotlinx.coroutines.launch
 
 // Discord Rich Presence is hidden on TV for now; TvDiscordDialog is kept for when it returns.
 private enum class SettingsSheet { Theme, RefreshRate, Equalizer, Scrobbling, LyricsSources, Update, About }
@@ -94,6 +96,9 @@ fun TvSettingsScreen(
     var blurb by remember { mutableStateOf(DefaultBlurb) }
     var sheet by remember { mutableStateOf<SettingsSheet?>(null) }
     val update by AppUpdateChecker.available.collectAsState()
+    val updateCheckState by AppUpdateChecker.checkState.collectAsState()
+    val updateDownloadState by AppUpdateChecker.download.collectAsState()
+    val updateScope = rememberCoroutineScope()
     val autoUpdateEnabled by AppSettings.autoUpdateEnabled.collectAsState()
     val autoUpdateOnMetered by AppSettings.autoUpdateOnMetered.collectAsState()
 
@@ -342,6 +347,43 @@ fun TvSettingsScreen(
             }
 
             item { TvListHeader("General") }
+            item {
+                val availableUpdate = update
+                val downloadingUpdate = updateDownloadState as? AppUpdateChecker.DownloadState.Downloading
+                val readyUpdate = updateDownloadState as? AppUpdateChecker.DownloadState.Ready
+                val failedDownload = updateDownloadState as? AppUpdateChecker.DownloadState.Failed
+                TvListRow(
+                    title = "Check for updates",
+                    value = when {
+                        downloadingUpdate != null -> "${(downloadingUpdate.fraction * 100).toInt()}%"
+                        readyUpdate != null -> "Install"
+                        failedDownload != null -> "Retry"
+                        availableUpdate != null -> "Update"
+                        updateCheckState == AppUpdateChecker.CheckState.CHECKING -> "Checking"
+                        updateCheckState == AppUpdateChecker.CheckState.UP_TO_DATE -> "Up to date"
+                        updateCheckState == AppUpdateChecker.CheckState.FAILED -> "Retry"
+                        else -> "Check"
+                    },
+                    subtitle = when {
+                        downloadingUpdate != null -> "Downloading SlapaChord ${availableUpdate?.version.orEmpty()}…"
+                        readyUpdate != null -> "Update downloaded and ready to install"
+                        failedDownload != null -> "Download failed. Tap to retry."
+                        availableUpdate != null -> "New version ${availableUpdate.version} available"
+                        updateCheckState == AppUpdateChecker.CheckState.UP_TO_DATE -> "SlapaChord is up to date (${BuildConfig.VERSION_NAME})"
+                        updateCheckState == AppUpdateChecker.CheckState.FAILED -> "Couldn't check for updates. Tap to retry."
+                        else -> "Current version ${BuildConfig.VERSION_NAME}"
+                    },
+                    onFocused = { blurb = "Check GitHub for a newer SlapaChord release." },
+                    onClick = {
+                        when {
+                            availableUpdate != null -> sheet = SettingsSheet.Update
+                            updateCheckState != AppUpdateChecker.CheckState.CHECKING -> {
+                                updateScope.launch { AppUpdateChecker.check() }
+                            }
+                        }
+                    },
+                )
+            }
             item {
                 TvListRow(
                     title = "Auto update",

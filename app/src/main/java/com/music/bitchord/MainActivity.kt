@@ -86,6 +86,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
@@ -959,6 +960,8 @@ private fun BitChordApp(
     var updateDialogShown by rememberSaveable { mutableStateOf(false) }
     var showUpdateDialog by remember { mutableStateOf(false) }
     val updateAvailable by viewModel.updateAvailable.collectAsStateWithLifecycle()
+    val versionUpdated by AppSettings.versionUpdatedThisLaunch.collectAsStateWithLifecycle()
+    var whatsNewDismissed by rememberSaveable { mutableStateOf(false) }
 
     /**
      * The single gate both surfaces read, so the icon can't announce the update
@@ -6018,6 +6021,10 @@ private fun BitChordApp(
             }
         }
 
+        if (versionUpdated && !whatsNewDismissed && onboardingComplete && updateNotice == null) {
+            WhatsNewDialogHost(onClose = { whatsNewDismissed = true })
+        }
+
         if (showLyricsSources) {
             BackHandler { showLyricsSources = false }
             LyricsSourcesDialog(
@@ -6939,6 +6946,43 @@ private fun UpdateDialogHost(
             AppUpdateChecker.resetDownload()
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.releaseUrl)))
             onClose()
+        },
+    )
+}
+
+@Composable
+private fun WhatsNewDialogHost(onClose: () -> Unit) {
+    val context = LocalContext.current
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("What's new in SlapaChord ${BuildConfig.VERSION_NAME}") },
+        text = {
+            Text(
+                "• Manually check for updates from Settings.\n" +
+                    "• Control automatic updates and metered downloads.\n" +
+                    "• Faster, clearer update status and install prompts.\n" +
+                    "• Phone skins now show color previews.",
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onClose) {
+                Text("Got it")
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = {
+                    context.startActivity(
+                        Intent(
+                            Intent.ACTION_VIEW,
+                            Uri.parse("https://github.com/amon3411/SlapaChord/releases/tag/v${BuildConfig.VERSION_NAME}"),
+                        ),
+                    )
+                    onClose()
+                },
+            ) {
+                Text("Release notes")
+            }
         },
     )
 }
